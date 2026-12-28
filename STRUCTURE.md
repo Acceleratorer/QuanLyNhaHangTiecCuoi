@@ -75,7 +75,7 @@ erDiagram
 | --- | --- | --- |
 | `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table |
 | `halls` | | **id**, hall_type_id, name, max_tables, note |
-| `shifts` | | **id**, name |
+| `shifts` | | **id**, name, time |
 | `bookings` | `TiecCuoi` | **id**, hall_id, shift_id, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
 | `dishes` | | **id**, name, unit_price, note, is_active |
 | `booking_dishes` | | **booking_id, dish_id**, unit_price, note |
