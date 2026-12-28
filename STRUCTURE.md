@@ -1,195 +1,135 @@
-# WEB
+# ỨNG DỤNG DESKTOP
 
-Folders are grouped by feature, so the layout stays valid whether you finish with Next.js or Vite + a separate Node API (see the open question in `STACK.md`).
+Electron + React + TypeScript. Thư mục nghiệp vụ được nhóm theo chức năng.
 
-## Folders
+## Thư mục
 
 ```text
-web/
-├── src/
-│   ├── app/                # routes, layouts, providers
-│   ├── features/           # one folder per module
-│   │   ├── auth/
-│   │   ├── halls/
-│   │   ├── bookings/
-│   │   ├── menu/           # dishes, set menus
-│   │   ├── services/
-│   │   ├── payments/
-│   │   ├── customers/
-│   │   ├── reports/
-│   │   └── users/
-│   ├── components/         # shared UI (shadcn/ui wrappers, tables, dialogs)
-│   ├── lib/                # api client, formatters (VND, date), zod schemas
-│   ├── hooks/
-│   ├── i18n/               # vi.json, en.json
-│   └── styles/
-├── public/
-└── tests/                  # Vitest + Playwright
-server/
-├── src/
-│   ├── modules/            # auth, halls, bookings, menu, payments, ...
-│   │   └── <module>/       # controller, service, schema (Zod), repository
-│   ├── jobs/               # reminders, report generation
-│   ├── middleware/         # auth, role guard, rate limit, error handler
-│   └── lib/                # prisma client, logger, mailer, payment gateways
-├── prisma/                 # schema.prisma, migrations/, seed.ts
-├── python/                 # reports, Excel/PDF export
-└── tests/
+src/
+├── main/
+│   ├── modules/          # auth, halls, bookings, menu, services, invoices, reports, regulations, users
+│   │   └── <module>/     # ipc handler, service, repository
+│   └── lib/              # prisma client, logger, xuất Excel/PDF
+├── preload/              # API mà giao diện được phép gọi
+├── renderer/
+│   ├── app/              # route, layout, provider
+│   ├── features/         # mỗi module một thư mục
+│   ├── components/       # UI dùng chung
+│   └── lib/              # định dạng VND, ngày
+└── shared/               # schema Zod, kiểu dữ liệu, tên kênh IPC
+prisma/                   # schema.prisma, migrations/, seed.ts
+tests/                    # Vitest + Playwright
 ```
 
-## Screens and routes
+## Màn hình
 
-| Route | Screen | Roles |
+| Màn hình | Nội dung | Vai trò |
 | --- | --- | --- |
-| `/login` | Sign in | all |
-| `/` | Dashboard: today's events, pending deposits, revenue this month | all staff |
-| `/bookings` | Booking list with filters (date, hall, status) | Reception, Manager, Admin |
-| `/bookings/new` | Create booking: customer, hall, shift, tables, menu, services | Reception, Manager |
-| `/bookings/:id` | Detail: menu, services, payments, status timeline, print contract | Reception, Manager, Accountant |
-| `/calendar` | Hall x shift calendar showing free and booked slots | all staff |
-| `/halls` | Manage halls and prices | Manager, Admin |
-| `/menu` | Dishes, set menus, service catalog | Manager, Admin |
-| `/customers` | Customer list and booking history | Reception, Manager |
-| `/payments` | Deposits, final payments, refunds, invoices | Accountant, Manager |
-| `/reports` | Revenue, hall utilization, popular dishes, export Excel/PDF | Manager, Accountant, Admin |
-| `/users` | Staff accounts and roles | Admin |
-| `/settings` | Shifts, penalty rules, language, notification templates | Admin |
+| Đăng nhập | đăng nhập bằng tài khoản nội bộ | tất cả |
+| Trang chủ | tiệc trong ngày, hóa đơn chưa thanh toán | tất cả |
+| Danh sách tiệc | tra cứu theo ngày, sảnh, cô dâu, chú rể | Lễ tân, Quản lý, Admin |
+| Nhận đặt tiệc | thông tin tiệc, sảnh, ca, số bàn, món ăn, dịch vụ, tiền cọc | Lễ tân, Quản lý |
+| Chi tiết tiệc | món ăn, dịch vụ, tiền cọc, hóa đơn | Lễ tân, Quản lý, Kế toán |
+| Lịch sảnh | sảnh còn trống hoặc đã đặt theo ngày và ca | tất cả |
+| Sảnh | quản lý loại sảnh và sảnh | Quản lý, Admin |
+| Món ăn và dịch vụ | quản lý danh mục | Quản lý, Admin |
+| Hóa đơn | lập hóa đơn, thanh toán, in | Kế toán, Quản lý |
+| Báo cáo | doanh số tháng, xuất Excel/PDF | Quản lý, Kế toán, Admin |
+| Quy định | cập nhật quy định (QĐ6) | Admin |
+| Tài khoản | quản lý tài khoản và vai trò | Admin |
 
-## Shared UI behavior
+## Hành vi chung
 
-- Money always shown as `1.250.000 ₫` (VND, integer, no decimals).
-- Booking status colors: Pending, Deposited, Confirmed, Completed, Cancelled.
-- Booking form blocks a hall + shift + date that is already taken, and shows who holds it.
-- Every table supports search, sorting, pagination and CSV/Excel export.
-- Destructive actions (cancel booking, delete dish) need a confirmation dialog.
-- Print views for contract, invoice and event order (A4).
-- Responsive: usable on a tablet at reception; full layout on desktop.
+- Tiền hiển thị dạng `1.250.000 ₫` (VND, số nguyên).
+- Màn hình đặt tiệc chặn sảnh + ngày + ca đã có người đặt.
+- Xóa dữ liệu phải có hộp thoại xác nhận.
+- Có bản in cho hóa đơn và phiếu đặt tiệc (A4).
 
-# APP
+# CƠ SỞ DỮ LIỆU
 
-Android, Kotlin, Jetpack Compose. Used by floor staff and managers, not by customers.
+PostgreSQL, quản lý bằng Prisma Migrate.
 
-## Folders
-
-```text
-app/
-└── src/main/java/.../
-    ├── data/
-    │   ├── remote/         # Retrofit API interfaces, DTOs
-    │   ├── local/          # Room entities, DAOs
-    │   └── repository/     # single source of truth per feature
-    ├── domain/             # models, use cases
-    ├── ui/
-    │   ├── navigation/
-    │   ├── theme/
-    │   ├── components/     # shared composables
-    │   └── screens/
-    │       ├── login/
-    │       ├── home/
-    │       ├── bookings/
-    │       ├── halls/
-    │       ├── payments/
-    │       └── profile/
-    ├── di/                 # Hilt modules
-    └── util/               # VND and date formatters, token store
-```
-
-## Screens
-
-| Screen | Purpose |
-| --- | --- |
-| Login | Sign in with email and password, token kept in Keystore |
-| Home | Today's events and upcoming bookings |
-| Booking list | Filter by date, hall, status; pull to refresh |
-| Booking detail | Menu, services, payments, update status, call customer |
-| Hall calendar | Check availability by hall and shift |
-| Payment entry | Record a cash deposit or final payment, show receipt |
-| Notifications | Reminders pushed through FCM |
-| Profile | Language, sign out |
-
-## Behavior
-
-- Read-only access works offline from the Room cache; changes need a connection.
-- All data comes from the shared REST API, with no direct database access.
-- A 401 response triggers one refresh-token attempt, then returns to Login.
-- Same role rules as the web: the server decides, the app only hides buttons.
-
-# DATABASE
-
-PostgreSQL, one schema, managed with Prisma Migrate.
-
-## Entity relationships
+## Quan hệ
 
 ```mermaid
 erDiagram
-    USERS ||--o{ BOOKINGS : creates
-    CUSTOMERS ||--o{ BOOKINGS : places
+    HALL_TYPES ||--o{ HALLS : classifies
     HALLS ||--o{ BOOKINGS : hosts
     SHIFTS ||--o{ BOOKINGS : "time slot"
+    USERS ||--o{ BOOKINGS : creates
     BOOKINGS ||--o{ BOOKING_DISHES : includes
     DISHES ||--o{ BOOKING_DISHES : "ordered in"
     BOOKINGS ||--o{ BOOKING_SERVICES : includes
     SERVICES ||--o{ BOOKING_SERVICES : "used in"
-    BOOKINGS ||--o{ PAYMENTS : "paid by"
     BOOKINGS ||--o| INVOICES : "billed by"
-    BOOKINGS ||--o{ STAFF_ASSIGNMENTS : staffed
-    USERS ||--o{ STAFF_ASSIGNMENTS : works
-    USERS ||--o{ AUDIT_LOGS : performs
-    BOOKINGS ||--o{ NOTIFICATIONS : triggers
+    INVOICES ||--o{ INVOICE_DETAILS : contains
+    SERVICES ||--o{ INVOICE_DETAILS : "billed in"
+    MONTHLY_REPORTS ||--o{ MONTHLY_REPORT_DETAILS : contains
 ```
 
-## Tables
+`REGULATIONS` là bảng tham số, không có quan hệ với bảng khác.
 
-| Table | Key columns |
+## Bảng
+
+| Bảng | Sơ đồ CSDL | Cột chính |
+| --- | --- | --- |
+| `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table |
+| `halls` | | **id**, hall_type_id, name, max_tables, note |
+| `shifts` | | **id**, name |
+| `bookings` | `TiecCuoi` | **id**, hall_id, shift_id, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
+| `dishes` | | **id**, name, unit_price, note, is_active |
+| `booking_dishes` | | **booking_id, dish_id**, unit_price, note |
+| `services` | | **id**, name, unit_price, is_active |
+| `booking_services` | | **booking_id, service_id**, quantity, unit_price |
+| `invoices` | `HoaDon` | **id**, booking_id (unique), paid_at, table_count, table_price, table_total, service_total, penalty, total, deposit_amount, remaining_amount |
+| `invoice_details` | `CTHD` | **invoice_id, service_id**, service_name, quantity, unit_price, amount |
+| `regulations` | `QuyDinh` | **id**, penalty_enabled, penalty_rate |
+| `monthly_reports` | `BaoCaoDoanhSo` | **id**, month, year, total_revenue; unique (month, year) |
+| `monthly_report_details` | `CTBaoCaoDoanhSo` | **report_id, day**, booking_count, revenue, revenue_ratio |
+| `users` | | **id**, username (unique), password_hash, full_name, role, is_active |
+
+Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
+
+## Quy định và ràng buộc (theo SRS)
+
+- **QĐ1:** có 5 loại sảnh A, B, C, D, E. Giá bàn của tiệc không thấp hơn giá bàn tối thiểu của loại sảnh.
+- **QĐ2:** không đặt trùng sảnh + ngày + ca (unique trên `hall_id, shift_id, event_date`). Có 2 ca (Trưa, Tối), 100 món ăn và 20 dịch vụ.
+- **QĐ4:** dịch vụ tính theo giá tại thời điểm đặt tiệc. Ngày thanh toán chuẩn là ngày tổ chức tiệc; nếu bật phạt, thanh toán trễ bị phạt 1% mỗi ngày.
+- **QĐ6:** cho phép cập nhật loại sảnh, giá bàn tối thiểu, ca, món ăn, dịch vụ và bật/tắt phạt.
+- Số bàn không vượt quá `max_tables` của sảnh.
+- Cột tiền là số nguyên VND.
+
+## Mở rộng (SRS chưa quy định, chưa làm)
+
+- Hủy tiệc và trạng thái tiệc.
+- Ghi nhận nhiều lần thanh toán (bảng `payments` liên kết với `invoices`, làm rõ cách tính tiền cọc). Hiện tại thanh toán thể hiện qua `invoices` và `invoice_details`.
+- Bảng `customers` (sơ đồ lưu tên cô dâu, chú rể và điện thoại ngay trong `TiecCuoi`).
+- Phân công nhân viên cho tiệc, nhật ký thao tác (audit log).
+
+## Cần nhóm xác nhận
+
+- **(?)** Cách tính bàn dự trữ, và bàn dự trữ có tính vào `max_tables` không.
+- **(?)** Tiền phạt tính trên khoản nào (tổng hóa đơn hay khoản còn lại) và đếm số ngày trễ thế nào.
+
+## Dữ liệu mẫu
+
+- Mỗi vai trò 1 tài khoản.
+- 5 loại sảnh A–E và một số sảnh.
+- 2 ca: Trưa, Tối.
+- 100 món ăn, 20 dịch vụ.
+- Một số tiệc và hóa đơn mẫu.
+
+# KÊNH IPC
+
+Giao diện gọi main process qua các kênh sau.
+
+| Nhóm | Kênh |
 | --- | --- |
-| `users` | id, email (unique), password_hash, full_name, role, is_active |
-| `customers` | id, full_name, phone, email, address, note |
-| `halls` | id, name, floor, max_tables, min_price_per_table, status |
-| `shifts` | id, name (Trưa, Tối), start_time, end_time |
-| `bookings` | id, code (unique), customer_id, hall_id, shift_id, event_date, groom_name, bride_name, table_count, spare_tables, table_price, deposit_amount, status, note, created_by |
-| `dishes` | id, name, category, unit_price, is_active |
-| `booking_dishes` | booking_id, dish_id, quantity, unit_price (snapshot) |
-| `services` | id, name, unit, unit_price, is_active |
-| `booking_services` | booking_id, service_id, quantity, unit_price (snapshot) |
-| `payments` | id, booking_id, type (deposit, final, refund), amount, method (cash, transfer, vnpay, momo), gateway_ref, status, paid_at |
-| `invoices` | id, booking_id, number (unique), subtotal, penalty, total, issued_at |
-| `staff_assignments` | booking_id, user_id, duty |
-| `notifications` | id, booking_id, channel (email, sms, zalo, push), template, status, sent_at |
-| `audit_logs` | id, user_id, entity, entity_id, action, before, after, created_at |
-
-Inventory (phase 2): `inventory_items`, `inventory_movements`.
-
-## Rules and constraints
-
-- Every table has `id`, `created_at`, `updated_at`; `deleted_at` for soft delete where history matters.
-- Money columns are `integer` in VND, never float.
-- `booking_dishes` and `booking_services` copy the price at booking time, so later price changes do not alter old bookings.
-- No double booking: unique partial index on `(hall_id, shift_id, event_date)` where `status <> 'cancelled'`.
-- `table_count + spare_tables <= halls.max_tables`.
-- `bookings.status` flow: `pending` → `deposited` → `confirmed` → `completed`, or `cancelled` at any step before `completed`.
-- `payments.amount > 0`; total of non-refund payments cannot exceed the invoice total.
-- Indexes: `bookings(event_date)`, `bookings(customer_id)`, `payments(booking_id)`, `customers(phone)`.
-- Status and role values stored as Postgres enums (or checked text) and mirrored in Zod.
-
-## Seed data (local development)
-
-- 1 admin, 1 manager, 1 reception, 1 accountant account.
-- 3 halls, 2 shifts (Trưa 10:30-14:00, Tối 17:30-21:30).
-- About 20 dishes across starter, main, dessert, drinks; 5 services.
-- 10 sample customers and 15 bookings across all statuses.
-
-# API (shared by web and app)
-
-| Area | Endpoints |
-| --- | --- |
-| Auth | `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
-| Halls | `GET /halls`, `GET /halls/availability?date=`, `POST /halls`, `PATCH /halls/:id` |
-| Bookings | `GET /bookings`, `POST /bookings`, `GET /bookings/:id`, `PATCH /bookings/:id`, `POST /bookings/:id/cancel` |
-| Menu | `GET /dishes`, `POST /dishes`, `PATCH /dishes/:id`, same for `/services` |
-| Payments | `POST /bookings/:id/payments`, `GET /payments`, `POST /payments/vnpay/callback` |
-| Invoices | `POST /bookings/:id/invoice`, `GET /invoices/:id/pdf` |
-| Customers | `GET /customers`, `POST /customers`, `GET /customers/:id` |
-| Reports | `GET /reports/revenue?from=&to=`, `GET /reports/hall-utilization`, `GET /reports/export` |
-| Users | `GET /users`, `POST /users`, `PATCH /users/:id` (Admin only) |
-
-Conventions: JSON, `camelCase` fields, ISO 8601 dates, pagination with `?page=&pageSize=`, errors as `{ code, message, details }`.
+| Đăng nhập | `auth:login`, `auth:logout` |
+| Sảnh | `hallTypes:list/create/update`, `halls:list/create/update`, `halls:availability` |
+| Đặt tiệc | `bookings:list/get/create/update` |
+| Món ăn, dịch vụ | `dishes:list/create/update`, `services:list/create/update` |
+| Hóa đơn | `invoices:create/get/pay/exportPdf` |
+| Báo cáo | `reports:monthly`, `reports:export` |
+| Quy định | `regulations:get/update`, `shifts:list/update` |
+| Tài khoản | `users:list/create/update` |
