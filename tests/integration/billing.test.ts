@@ -215,6 +215,22 @@ describe('F06 Thay đổi quy định', () => {
     expect(await db.hall.findMany({ where: { hallTypeId: typeA.id, isActive: true } })).toHaveLength(0)
   })
 
+  it('phiếu đã đặt giữ giờ ca cũ khi giờ ca được cập nhật', async () => {
+    const bookingId = await newBooking()
+    const original = await reception.ok('bookings:get', { id: bookingId })
+    const shift = await db.shift.findUniqueOrThrow({ where: { name: 'Trưa' } })
+    try {
+      await manager.ok('shifts:save', { id: shift.id, name: shift.name, time: '11:00 - 15:00' })
+      expect((await reception.ok('bookings:get', { id: bookingId })).shiftTime).toBe(original.shiftTime)
+      const search = await reception.ok('bookings:search', { keyword: 'Nguyễn Văn An' })
+      expect(search.find((row) => row.id === bookingId)?.shiftTime).toBe(original.shiftTime)
+      const later = await newBooking('2026-12-21')
+      expect((await reception.ok('bookings:get', { id: later })).shiftTime).toBe('11:00 - 15:00')
+    } finally {
+      await manager.ok('shifts:save', { id: shift.id, name: shift.name, time: shift.time })
+    }
+  })
+
   it('TC-F06-03 thêm ca, món ăn, dịch vụ, loại sảnh rồi xóa khi chưa dùng', async () => {
     await manager.ok('shifts:save', { name: 'Sáng', time: '07:00 - 10:00' })
     await manager.ok('dishes:save', { name: 'Món mới', unitPrice: 50_000 })

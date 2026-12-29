@@ -83,6 +83,7 @@ model Booking {
   hallId        Int              @map("hall_id")
   hallTypeName  String           @map("hall_type_name")
   shiftId       Int              @map("shift_id")
+  shiftTime     String           @map("shift_time")
   createdById   Int              @map("created_by")
   bookedAt      DateTime         @map("booked_at") @db.Date
   eventDate     DateTime         @map("event_date") @db.Date

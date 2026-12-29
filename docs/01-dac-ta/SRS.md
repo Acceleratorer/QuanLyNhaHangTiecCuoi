@@ -215,7 +215,7 @@ Doanh thu là tổng hóa đơn không gồm tiền phạt, ghi nhận theo ngà
 | Dịch vụ, món ăn (QĐ2) | Danh mục và đơn giá | Cập nhật |
 | Phạt trễ (QĐ4) | Sử dụng hoặc không sử dụng; tỷ lệ mỗi ngày | Bật, tắt, cập nhật |
 
-Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã dùng trong phiếu thì ngừng sử dụng thay vì xóa; hủy thì không áp dụng. Thay đổi không ảnh hưởng phiếu và hóa đơn đã lập. Không ngừng loại sảnh khi còn sảnh đang sử dụng thuộc loại đó; cần chuyển các sảnh sang loại khác trước. Phiếu cũ giữ loại sảnh tại thời điểm đặt.
+Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã dùng trong phiếu thì ngừng sử dụng thay vì xóa; hủy thì không áp dụng. Thay đổi không ảnh hưởng phiếu và hóa đơn đã lập. Không ngừng loại sảnh khi còn sảnh đang sử dụng thuộc loại đó; cần chuyển các sảnh sang loại khác trước. Phiếu cũ giữ loại sảnh tại thời điểm đặt. Khi đổi giờ ca, phiếu đã đặt giữ giờ ca tại thời điểm đặt.
 
 ### 3.2. Yêu cầu phi chức năng
 

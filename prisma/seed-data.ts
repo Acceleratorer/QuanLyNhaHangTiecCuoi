@@ -177,6 +177,7 @@ export async function seedDemo(db: Db): Promise<void> {
         hallId: hall.id,
         hallTypeName: hall.hallType.name,
         shiftId: shifts[index % shifts.length]!.id,
+        shiftTime: shifts[index % shifts.length]!.time,
         createdById: creator.id,
         tableCount,
         spareTables: 2,

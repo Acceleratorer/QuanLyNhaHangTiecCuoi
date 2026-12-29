@@ -53,6 +53,7 @@ export async function createBooking({ db, user, today }: Context, input: z.outpu
       data: {
         ...fields,
         hallTypeName: hall.hallType.name,
+        shiftTime: shift.time,
         eventDate: toDate(eventDate),
         bookedAt: toDate(today),
         createdById: user.id,
@@ -94,7 +95,7 @@ export async function searchBookings({ db }: Context, filter: z.output<typeof bo
     hallName: row.hall.name,
     eventDate: toIso(row.eventDate),
     shiftName: row.shift.name,
-    shiftTime: row.shift.time,
+    shiftTime: row.shiftTime,
     tableCount: row.tableCount,
     paid: row.invoice !== null
   }))
@@ -122,7 +123,7 @@ export async function getBooking({ db }: Pick<Context, 'db'>, id: number) {
     eventDate: toIso(row.eventDate),
     bookedAt: toIso(row.bookedAt),
     shiftName: row.shift.name,
-    shiftTime: row.shift.time,
+    shiftTime: row.shiftTime,
     hallName: row.hall.name,
     hallTypeName: row.hallTypeName,
     tableCount: row.tableCount,
