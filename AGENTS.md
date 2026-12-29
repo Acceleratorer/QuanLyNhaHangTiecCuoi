@@ -8,28 +8,41 @@ Hướng dẫn chung cho Codex và Claude Code khi làm việc trong repo này.
 
 ## Hiện trạng
 
-Đồ án SE104 (UIT): quản lý nhà hàng tiệc cưới. Repo mới **chỉ có tài liệu**, chưa có mã nguồn, `package.json` hay test, nên chưa có lệnh build, lint, test. Bổ sung vào đây sau khi khởi tạo dự án.
+Đồ án SE104 (UIT): quản lý nhà hàng tiệc cưới. Đã có ứng dụng Electron đủ F01-F06, đăng nhập ba vai trò, test và CI/CD.
 
-Công cụ dự kiến (`STACK.md`): pnpm, `electron-vite`, ESLint + Prettier, Vitest, Playwright, Prisma Migrate, PostgreSQL bằng Docker Compose, `electron-builder`, GitHub Actions.
+```bash
+corepack enable            # một lần, để có lệnh pnpm
+pnpm install
+cp .env.example .env
+pnpm db:start              # PostgreSQL nhúng, giữ cửa sổ này mở
+pnpm db:migrate && pnpm db:seed
+pnpm dev
+pnpm lint && pnpm typecheck && pnpm test     # unit và integration, cần CSDL đang chạy
+pnpm build && pnpm test:e2e                  # E2E chạy trên bản build
+pnpm dist                                    # bộ cài Windows trong dist/
+```
+
+Repo dùng SHA-256 làm định dạng object của git, nên CI cần `actions/checkout` từ v6.0.3.
 
 Làm việc qua feature branch và pull request vào `main`.
 
 ## Tài liệu
 
-- `SRS_Spec.pdf`: đặc tả yêu cầu V1.3, **nguồn chuẩn** về phạm vi và quy định.
-- `Database_ERD.pdf`: sơ đồ CSDL, tên bảng tiếng Việt.
-- `system_modeling.pdf`: các prompt dùng để sinh sơ đồ UML, không chứa sơ đồ.
-- `STACK.md`: công nghệ. Mục đánh dấu **(?)** chưa chốt.
-- `STRUCTURE.md`: thư mục, màn hình, bảng, kênh IPC, dữ liệu mẫu.
+- `docs/README.md`: mục lục tài liệu theo từng bước của quy trình.
+- `docs/01-dac-ta/SRS.md`: đặc tả v1.4, **nguồn chuẩn** về phạm vi và quy định. `SRS_Spec.pdf` là bản v1.3 đã nộp.
+- `docs/03-thiet-ke/`: kiến trúc (ADR), CSDL và bảng đối chiếu tên với `Database_ERD.pdf`.
+- `docs/02-mo-hinh/`: sơ đồ UML dạng Mermaid, chuyển từ `system_modeling.pdf`.
+- `STACK.md`, `STRUCTURE.md`: công nghệ, thư mục, màn hình, kênh IPC.
+- Đổi hành vi thì sửa SRS, bảng truy vết `docs/truy-vet.md` và test trong cùng pull request.
 
 Đọc chữ trong PDF: `pdftotext -layout -enc UTF-8 <file> -`
 
-## Kiến trúc (dự kiến)
+## Kiến trúc
 
 Chỉ làm ứng dụng desktop Electron, không làm web và Android.
 
 - Renderer (React) không truy cập cơ sở dữ liệu; mọi thứ đi qua IPC khai báo trong `preload`.
-- Main process chia theo chức năng (`src/main/modules/<module>/`: IPC handler, service, repository), tương ứng với `src/renderer/features/`.
+- Main process chia theo chức năng (`src/main/modules/<module>/<module>.service.ts`). Kênh IPC, vai trò và schema khai báo tập trung ở `src/main/routes.ts`; mọi lời gọi đi qua `src/main/dispatch.ts`.
 - `src/shared/` chứa schema Zod, kiểu dữ liệu và tên kênh IPC dùng chung cho hai phía.
 - Kiểm tra dữ liệu và quyền phải nằm ở main process. Bật `contextIsolation`, `sandbox`; tắt `nodeIntegration`.
 - Tên bảng tiếng Anh trong `STRUCTURE.md` ứng với tên tiếng Việt trong ERD (ví dụ `bookings` = `TiecCuoi`, `invoices` = `HoaDon`).
@@ -43,13 +56,10 @@ Chỉ làm ứng dụng desktop Electron, không làm web và Android.
 - QĐ6: loại sảnh, giá tối thiểu, ca, món ăn, dịch vụ và bật/tắt phạt là dữ liệu sửa được, không hardcode.
 - Tiền là số nguyên VND. Múi giờ `Asia/Ho_Chi_Minh`.
 
-## Chưa chốt — hỏi trước khi làm
+## Đã chốt ngày 29/12/2026
 
-SRS mục 4.2 ghi C01–C10 "Đã xác nhận", nhưng chỉ có nghĩa nhóm đồng ý là cần làm rõ, chưa có phương án. Gồm: đổi/hủy tiệc, tiền cọc tối thiểu, bàn dự trữ có tính vào sức chứa không, khoản tính phạt và cách đếm ngày, tiền món ăn có nằm trong giá bàn không, ngày ghi nhận doanh thu, quy định mới có áp dụng cho phiếu cũ không.
+C01-C10 có quyết định ở SRS mục 4.2, thay đổi được mô tả trong `docs/01-dac-ta/CR-01.md`. Muốn đổi các quyết định này thì hỏi nhóm trước.
 
-Tài liệu đang mâu thuẫn:
-
-- **Đăng nhập và vai trò:** SRS 2.2 không cho tự thêm đăng nhập, quản lý nhân sự thành chức năng chính thức, và đề xuất ba vai trò (tiếp nhận, thanh toán, quản lý). `STACK.md`, `STRUCTURE.md` lại có đăng nhập, bảng `users` và bốn vai trò.
-- **Giá dịch vụ:** ghi chú ERD nói `CTHD.DonGia` là giá lúc lập hóa đơn; QĐ4 yêu cầu giá lúc đặt (`booking_services.unit_price`).
-
-Về triển khai: PostgreSQL dùng chung trong mạng LAN hay mỗi máy một bản (có cần API server không), hệ điều hành hỗ trợ, có dùng Python/Bun không.
+- Đăng nhập với ba vai trò theo SRS, không có màn hình quản lý tài khoản.
+- Hóa đơn dùng giá dịch vụ lúc đặt (QĐ4), không theo ghi chú trong `Database_ERD.pdf`.
+- PostgreSQL dùng chung trong mạng LAN, không có API server; chạy trên Windows; không dùng Python, Bun.

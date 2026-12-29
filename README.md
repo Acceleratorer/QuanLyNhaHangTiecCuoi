@@ -68,25 +68,51 @@ Một luồng sử dụng tiêu biểu:
 
 ## Trạng thái repository
 
-Dự án đang ở giai đoạn phân tích và thiết kế, **chưa có mã nguồn**.
+Đã hiện thực đủ F01-F06, có đăng nhập ba vai trò, kiểm thử tự động và bộ cài Windows.
 
-| Hạng mục | Trạng thái |
+| Bước | Tài liệu |
 | --- | --- |
-| Đặc tả yêu cầu | ✅ [`SRS_Spec.pdf`](SRS_Spec.pdf) (V1.3) |
-| Thiết kế cơ sở dữ liệu | ✅ [`Database_ERD.pdf`](Database_ERD.pdf) |
-| Prompt mô hình hóa UML | ✅ [`system_modeling.pdf`](system_modeling.pdf) |
-| Công nghệ và kiến trúc | 📝 Bản nháp: [`STACK.md`](STACK.md), [`STRUCTURE.md`](STRUCTURE.md) |
-| Hướng dẫn cho Codex / Claude Code | ✅ [`AGENTS.md`](AGENTS.md) |
-| Source code | ⏳ Chưa bắt đầu |
+| Đặc tả yêu cầu | [`docs/01-dac-ta`](docs/01-dac-ta/SRS.md) (v1.4), bản đã nộp [`SRS_Spec.pdf`](SRS_Spec.pdf) (v1.3) |
+| Mô hình hóa | [`docs/02-mo-hinh`](docs/02-mo-hinh/mo-hinh-uml.md), bản đã nộp [`system_modeling.pdf`](system_modeling.pdf) |
+| Thiết kế | [Kiến trúc](docs/03-thiet-ke/kien-truc.md), [dữ liệu](docs/03-thiet-ke/du-lieu.md), bản đã nộp [`Database_ERD.pdf`](Database_ERD.pdf) |
+| Hiện thực | [Quy ước lập trình](docs/04-hien-thuc/coding-guideline.md), [nhật ký dùng AI](docs/04-hien-thuc/nhat-ky-ai.md) |
+| Kiểm thử | [Tài liệu kiểm thử](docs/05-kiem-thu/kiem-thu.md) |
+| Triển khai | [Tài liệu triển khai](docs/06-trien-khai/trien-khai.md) |
+| Truy vết | [Yêu cầu, thiết kế, mã nguồn, test](docs/truy-vet.md) |
 
-## Kiến trúc dự kiến
+![Màn hình nhận đặt tiệc](docs/images/05-nhan-dat-tiec.png)
+
+## Chạy thử trên máy phát triển
+
+Cần Node.js 22.18 trở lên. Không cần Docker.
+
+```bash
+corepack enable
+pnpm install
+cp .env.example .env      # rồi đổi mật khẩu trong file này
+pnpm db:start             # PostgreSQL nhúng, giữ cửa sổ này mở
+```
+
+Mở cửa sổ thứ hai:
+
+```bash
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+Tài khoản mẫu: `tiepnhan`, `thanhtoan`, `quanly`. Mật khẩu là giá trị `SEED_PASSWORD` trong `.env`.
+
+Kiểm thử: `pnpm test` (cần CSDL đang chạy), `pnpm build` rồi `pnpm test:e2e`. Đóng gói: `pnpm dist`.
+
+## Kiến trúc
 
 ```mermaid
 flowchart LR
     U[Nhân viên / Quản lý] --> R[Renderer: React]
     R -->|IPC qua preload| M[Main process: Node.js]
     M -->|Prisma| D[(PostgreSQL)]
-    M --> X[Xuất Excel / PDF]
+    M --> X[Xuất CSV / PDF]
 ```
 
 Giao diện không truy cập trực tiếp cơ sở dữ liệu. Kiểm tra dữ liệu và quyền nằm ở main process.

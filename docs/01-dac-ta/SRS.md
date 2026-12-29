@@ -3,9 +3,12 @@
 | Thuộc tính | Nội dung |
 | --- | --- |
 | Mã tài liệu | QLTC-SRS-01 |
-| Phiên bản | 1.3 |
-| Ngày cập nhật | 23/10/2026 |
+| Phiên bản | 1.4 |
+| Ngày cập nhật | 29/12/2026 |
+| Tình trạng | Chờ cả nhóm duyệt qua pull request |
 | Nguồn | [`SRS_Spec.pdf`](../../SRS_Spec.pdf), chuyển sang Markdown để theo dõi thay đổi bằng git |
+
+Phần khác với bản PDF v1.3 đến từ [CR-01](CR-01.md). Xem thay đổi: `git log -p docs/01-dac-ta/SRS.md`.
 
 Bản này giữ đủ nội dung yêu cầu của file PDF. Không chép lại: bảng ký duyệt, Phụ lục A (nhật ký review), Phụ lục B (prompt sinh SRS), Phụ lục C (checklist) và hình minh họa luồng. Các phần đó xem trong PDF.
 
@@ -17,6 +20,7 @@ Bản này giữ đủ nội dung yêu cầu của file PDF. Không chép lại:
 | 1.1 | 22/10/2026 | Cập nhật luồng F03/F05; thêm review và đánh giá AI |
 | 1.2 | 22/10/2026 | Bổ sung danh sách nhóm, cập nhật định dạng |
 | 1.3 | 23/10/2026 | Tiếp thu review 3 thành viên; chuẩn hóa 2.1-2.3, NFR, Phụ lục A/C, mục 4.2 |
+| 1.4 | 29/12/2026 | CR-01: thêm đăng nhập và phân quyền, chốt C01-C10, lượng hóa yêu cầu phi chức năng |
 
 ## 1. Giới thiệu chung
 
@@ -59,9 +63,9 @@ Bản này giữ đủ nội dung yêu cầu của file PDF. Không chép lại:
 | F05 | Lập báo cáo tháng | BM5 | Số tiệc và doanh thu theo ngày trong tháng |
 | F06 | Thay đổi quy định | QĐ6 | Cấu hình được cập nhật và áp dụng cho giao dịch tiếp theo |
 
-Đăng nhập, quản lý nhân sự, đổi/hủy tiệc và tích hợp thanh toán không được tự thêm thành chức năng chính thức.
+Đăng nhập là điều kiện trước của mọi chức năng (CR-01). Quản lý nhân sự, đổi/hủy tiệc và tích hợp cổng thanh toán nằm ngoài phạm vi.
 
-### 2.3. Người dùng (đề xuất)
+### 2.3. Người dùng
 
 | Vai trò | Quyền thao tác | Phạm vi |
 | --- | --- | --- |
@@ -69,7 +73,7 @@ Bản này giữ đủ nội dung yêu cầu của file PDF. Không chép lại:
 | Nhân viên thanh toán | Tra cứu tiệc; xem chi tiết; lập và xem hóa đơn | F03, F04 |
 | Quản lý | Mọi chức năng nghiệp vụ; xem báo cáo; thay đổi quy định | F01-F06 |
 
-Vai trò là mô hình đề xuất để mô tả tác nhân, chưa phải cơ chế phân quyền kỹ thuật.
+Mỗi người dùng có một tài khoản và một vai trò. Hệ thống kiểm tra quyền ở tầng xử lý nghiệp vụ cho từng thao tác, không chỉ ẩn menu.
 
 ### 2.4. Ràng buộc
 
@@ -95,16 +99,15 @@ Luồng chính:
 
 1. Mở chức năng quản lý sảnh. Hệ thống hiển thị danh sách theo BM1.
 2. Chọn thêm hoặc sửa. Hệ thống hiển thị các trường thông tin.
-3. Nhập tên, loại, số bàn tối đa, giá tối thiểu rồi lưu. Hệ thống kiểm tra trường bắt buộc và ngưỡng giá QĐ1.
+3. Nhập tên, loại, số bàn tối đa, ghi chú rồi lưu. Hệ thống kiểm tra trường bắt buộc. Đơn giá bàn tối thiểu hiển thị theo loại sảnh, không nhập riêng.
 4. Xác nhận. Hệ thống lưu và tải lại danh sách.
 
 Luồng phụ:
 
 - Thiếu trường bắt buộc: báo trường thiếu, không ghi.
-- Đơn giá thấp hơn mức tối thiểu của loại sảnh: từ chối, nêu mức được phép.
+- Trùng tên sảnh: từ chối.
+- Xóa sảnh đã có tiệc: chuyển sang ngừng sử dụng, phiếu cũ vẫn xem được.
 - Hủy: bỏ thay đổi chưa lưu.
-
-Cần xác nhận: mã sảnh, trùng tên, xóa sảnh.
 
 #### F02. Nhận đặt tiệc cưới
 
@@ -127,11 +130,11 @@ Luồng phụ:
 
 - Sảnh đã có tiệc cùng ngày, ca: không lưu, hướng dẫn chọn lại.
 - Vượt sức chứa: yêu cầu giảm số bàn.
+- Đơn giá bàn (tổng giá các món đã chọn) thấp hơn mức tối thiểu của loại sảnh: từ chối, nêu mức được phép.
+- Tiền cọc vượt tổng dự kiến: từ chối.
 - Ngày không hợp lệ hoặc đã qua: yêu cầu chọn lại.
 - Số lượng, đơn giá không hợp lệ: đánh dấu lỗi, không ghi.
 - Hủy: không tạo phiếu.
-
-Cần xác nhận: cách tính cọc, bàn dự trữ, đổi/hủy tiệc.
 
 #### F03. Tra cứu tiệc cưới
 
@@ -147,7 +150,7 @@ Luồng phụ:
 
 - Không có kết quả: thông báo không tìm thấy.
 - Ngày không hợp lệ: yêu cầu nhập lại.
-- Không nhập tiêu chí: cần xác nhận hành vi mặc định.
+- Không nhập tiêu chí: hiển thị các tiệc mới nhất, tối đa 200 dòng.
 
 #### F04. Lập hóa đơn thanh toán
 
@@ -170,8 +173,19 @@ Luồng phụ:
 - Thiếu giá dịch vụ trong phiếu: báo thiếu, không lấy giá hiện tại.
 - Trễ và phạt đang bật: áp dụng 1%/ngày.
 - Phạt đang tắt: không cộng phạt.
+- Tiệc đã có hóa đơn: từ chối lập lần hai.
+- Ngày thanh toán sau hôm nay hoặc trước ngày đặt: từ chối.
 
-Cần xác nhận: cơ sở tính phạt, cách đếm ngày, tiền món ăn.
+Công thức:
+
+```text
+tổng tiền bàn    = số lượng bàn x đơn giá bàn
+tổng dịch vụ     = tổng (số lượng x đơn giá lúc đặt)
+tổng hóa đơn     = tổng tiền bàn + tổng dịch vụ
+số ngày trễ      = max(0, ngày thanh toán - ngày tiệc)
+tiền phạt        = làm tròn((tổng hóa đơn - tiền cọc) x tỷ lệ phạt % x số ngày trễ), bằng 0 nếu tắt phạt
+còn lại          = tổng hóa đơn - tiền cọc + tiền phạt
+```
 
 #### F05. Lập báo cáo tháng
 
@@ -185,7 +199,7 @@ Luồng chính: chọn tháng, năm; hệ thống kiểm tra kỳ, tổng hợp 
 
 Luồng phụ: tháng, năm sai thì yêu cầu chọn lại; kỳ không có dữ liệu thì hiển thị số 0.
 
-Cần xác nhận: ngày ghi nhận doanh thu, tiệc chưa có hóa đơn, tỉ lệ khi mẫu số bằng 0.
+Doanh thu là tổng hóa đơn không gồm tiền phạt, ghi nhận theo ngày thanh toán. Tiệc chưa có hóa đơn không tính vào báo cáo. Tỉ lệ = doanh thu ngày / tổng doanh thu tháng x 100%, bằng 0 khi tổng bằng 0.
 
 #### F06. Thay đổi quy định
 
@@ -199,34 +213,41 @@ Cần xác nhận: ngày ghi nhận doanh thu, tiệc chưa có hóa đơn, tỉ
 | Loại sảnh (QĐ1) | Loại và giá bàn tối thiểu | Thêm, sửa, bớt |
 | Ca (QĐ2) | Danh mục ca | Cập nhật |
 | Dịch vụ, món ăn (QĐ2) | Danh mục và đơn giá | Cập nhật |
-| Phạt trễ (QĐ4) | Sử dụng hoặc không sử dụng | Bật, tắt |
+| Phạt trễ (QĐ4) | Sử dụng hoặc không sử dụng; tỷ lệ mỗi ngày | Bật, tắt, cập nhật |
 
-Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đang được dùng thì kiểm tra chính sách trước khi xử lý; hủy thì không áp dụng.
+Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã dùng trong phiếu thì ngừng sử dụng thay vì xóa; hủy thì không áp dụng. Thay đổi không ảnh hưởng phiếu và hóa đơn đã lập.
 
 ### 3.2. Yêu cầu phi chức năng
 
-| Nhóm | Yêu cầu cần làm rõ |
-| --- | --- |
-| Hiệu năng | Thời gian phản hồi tìm kiếm, lưu phiếu, lập báo cáo; số người dùng đồng thời |
-| Bảo mật | Cơ chế xác thực, phân quyền và bảo vệ thông tin liên hệ khách hàng |
-| Dữ liệu | Sao lưu, khôi phục, toàn vẹn lịch đặt tiệc và lưu trữ chứng từ |
-| Triển khai | Nền tảng ứng dụng, CSDL, hệ điều hành và hạ tầng |
+| Mã | Nhóm | Yêu cầu |
+| --- | --- | --- |
+| NFR-01 | Hiệu năng | Tra cứu dưới 1 giây ở phân vị 95 với 10.000 tiệc |
+| NFR-02 | Hiệu năng | Lập báo cáo tháng dưới 3 giây ở phân vị 95 với 10.000 tiệc |
+| NFR-03 | Hiệu năng | 10 máy trạm làm việc đồng thời không gây lỗi hệ thống |
+| NFR-04 | Bảo mật | Phải đăng nhập; quyền kiểm tra ở tầng nghiệp vụ; mật khẩu băm có salt; khóa 1 phút sau 5 lần sai |
+| NFR-05 | Bảo mật | Thông tin kết nối CSDL trên máy trạm được mã hóa |
+| NFR-06 | Toàn vẹn | Hai máy cùng đặt một sảnh, ngày, ca thì chỉ một phiếu được lưu |
+| NFR-07 | Toàn vẹn | Lỗi giữa chừng không để lại phiếu hoặc hóa đơn dở dang |
+| NFR-08 | Phục hồi | Mất kết nối CSDL thì báo rõ và dùng tiếp được khi có lại kết nối |
+| NFR-09 | Phục hồi | Sao lưu hằng ngày, khôi phục được từ bản sao lưu |
+| NFR-10 | Triển khai | Máy trạm Windows 10 trở lên (64 bit); một máy chủ PostgreSQL 17 trong mạng nội bộ |
+| NFR-11 | Sử dụng | Giao diện tiếng Việt, tiền hiển thị dạng 1.250.000 ₫, ngày dạng 29/12/2026 |
 
 ## 4. Thông tin hỗ trợ
 
-### 4.2. Các điểm cần xác nhận trước khi triển khai
+### 4.2. Quyết định cho các điểm C01-C10
 
-| ID | Vấn đề | Liên quan |
+| ID | Vấn đề | Quyết định |
 | --- | --- | --- |
-| C01 | Mã sảnh, mã phiếu đặt tiệc, quy tắc trùng tên và xóa sảnh | F01, F02 |
-| C02 | Cho phép đổi ngày, đổi ca, sửa/hủy phiếu đã lưu? Phí đổi/hủy? | F02 |
-| C03 | Tiền cọc tối thiểu, bàn dự trữ và tổng sức chứa tính thế nào? | F02 |
-| C04 | Phạt trễ 1%/ngày tính trên khoản nào, cách đếm ngày và làm tròn? | F04 |
-| C05 | Tiền món ăn tính riêng hay nằm trong giá bàn? | F02, F04 |
-| C06 | Doanh thu tính theo ngày tiệc hay ngày thanh toán? Tiệc chưa có hóa đơn? | F05 |
-| C07 | Tỉ lệ doanh thu và xử lý doanh thu tháng bằng 0? | F05 |
-| C08 | Hiệu lực cấu hình đối với giao dịch đã phát sinh? | F06 |
-| C09 | Chỉ tiêu bảo mật, hiệu năng, lưu trữ, sao lưu | Chung |
-| C10 | Danh sách vai trò và quyền chi tiết, có cần xác thực? | Chung |
+| C01 | Mã, trùng tên, xóa sảnh | Mã tăng tự động, hiển thị dạng PDT00001 và HD00001. Tên sảnh không trùng. Sảnh đã có tiệc thì ngừng sử dụng, chưa có thì xóa hẳn |
+| C02 | Đổi, sửa, hủy phiếu đã lưu | Ngoài phạm vi, phiếu đã lưu chỉ đọc |
+| C03 | Cọc, bàn dự trữ, sức chứa | Cọc từ 0 đến tổng dự kiến. Bàn đặt cộng bàn dự trữ không vượt sức chứa. Bàn dự trữ không tính tiền |
+| C04 | Cách tính phạt | (Tổng hóa đơn trừ cọc) x tỷ lệ x số ngày dương lịch trễ, không cộng dồn, làm tròn đến đồng |
+| C05 | Tiền món ăn | Đơn giá bàn bằng tổng giá các món đã chọn cho một bàn, phải đạt mức tối thiểu của loại sảnh |
+| C06 | Ghi nhận doanh thu | Theo ngày thanh toán, chỉ tính tiệc đã có hóa đơn, không gồm tiền phạt |
+| C07 | Tỉ lệ khi doanh thu bằng 0 | Bằng 0 |
+| C08 | Hiệu lực quy định mới | Không hồi tố. Phiếu và hóa đơn giữ giá tại thời điểm lập |
+| C09 | Chỉ tiêu phi chức năng | Bảng NFR ở mục 3.2 |
+| C10 | Vai trò, xác thực | Ba vai trò ở mục 2.3, bắt buộc đăng nhập |
 
-Trong bản 1.3, trạng thái "Đã xác nhận" chỉ có nghĩa nhóm đồng ý các vấn đề này cần được làm rõ, chưa phải đã chốt giải pháp.
+QĐ2 nêu 100 món ăn và 20 dịch vụ: đây là dữ liệu ban đầu, không phải giới hạn trên, vì QĐ6 cho phép cập nhật hai danh mục này.

@@ -2,7 +2,7 @@
 
 Đồ án: **Quản lý nhà hàng tiệc cưới**. Sản phẩm là **ứng dụng desktop**, không làm web và app Android.
 
-> Mục đánh dấu **(?)** chưa được chốt, cần nhóm thống nhất.
+> Đã cập nhật theo phần hiện thực ngày 29/12/2026. Lý do từng lựa chọn: [`docs/03-thiet-ke/kien-truc.md`](docs/03-thiet-ke/kien-truc.md).
 
 ## Tổng quan
 
@@ -19,21 +19,21 @@
 
 - ReactJS + TypeScript, build bằng Vite (`electron-vite`)
 - Điều hướng: React Router
-- Dữ liệu từ main process: TanStack Query
-- UI: Tailwind CSS + shadcn/ui
-- Form và kiểm tra dữ liệu: React Hook Form + Zod
-- Bảng và biểu đồ: TanStack Table, Recharts
-- Lịch sảnh theo ngày và ca: FullCalendar
+- Dữ liệu từ main process: hook `useQuery`, `useAction` tự viết (`src/renderer/src/lib/api.ts`)
+- UI: CSS thuần, một file `styles.css`
+- Form: ô nhập HTML gốc, kiểm tra bằng Zod ở main process
 - Ngôn ngữ giao diện: tiếng Việt
-- Ngày giờ: date-fns, múi giờ `Asia/Ho_Chi_Minh`
+- Ngày giờ: `Intl`, múi giờ `Asia/Ho_Chi_Minh`
+
+Chưa dùng Tailwind, shadcn/ui, TanStack Query/Table, React Hook Form, Recharts, FullCalendar, date-fns như bản nháp trước: sáu màn hình hiện tại không cần đến, bớt được phần phải cập nhật và kiểm tra bảo mật.
 
 ## Xử lý nghiệp vụ
 
 - Giao diện gọi main process qua IPC (khai báo trong `preload`), không truy cập trực tiếp cơ sở dữ liệu
 - Schema Zod dùng chung cho giao diện và main process
-- Đăng nhập bằng tài khoản nội bộ, mật khẩu băm bằng argon2 hoặc bcrypt
-- Phân quyền theo vai trò: Admin, Quản lý, Lễ tân, Kế toán
-- Xuất báo cáo và hóa đơn (Excel/PDF)
+- Đăng nhập bằng tài khoản nội bộ, mật khẩu băm bằng `scrypt` có sẵn trong Node
+- Phân quyền theo ba vai trò của SRS: tiếp nhận, thanh toán, quản lý
+- Xuất báo cáo (CSV mở bằng Excel, PDF), hóa đơn và phiếu đặt tiệc (PDF)
 
 ## Cơ sở dữ liệu
 
@@ -66,28 +66,12 @@
 - Git + GitHub, nhánh `main`, làm việc qua feature branch và pull request
 - ESLint + Prettier
 - Kiểm thử: Vitest, Playwright (kiểm thử đầu cuối cho Electron)
-- PostgreSQL local bằng Docker Compose
-- CI: GitHub Actions (lint, test, build)
+- PostgreSQL local bằng `pnpm db:start` (bản nhúng, không cần Docker) hoặc Docker Compose
+- CI/CD: GitHub Actions (lint, typecheck, unit, integration, E2E, thử cài và khôi phục CSDL, đóng gói, phát hành theo tag)
 - Đóng gói bộ cài: `electron-builder`
 
-## Cấu trúc repo đề xuất
+## Các câu hỏi đã chốt
 
-```text
-QuanLyNhaHangTiecCuoi/
-├── src/
-│   ├── main/        # Node: nghiệp vụ, truy cập dữ liệu, IPC
-│   ├── preload/     # cầu nối IPC
-│   ├── renderer/    # giao diện React
-│   └── shared/      # schema Zod, kiểu dữ liệu dùng chung
-├── prisma/          # schema, migration, seed
-├── docs/            # SRS, sơ đồ CSDL, báo cáo
-├── STACK.md
-└── STRUCTURE.md
-```
-
-## Câu hỏi còn mở
-
-1. **(?)** Nhiều máy dùng chung một PostgreSQL (mạng nội bộ) hay mỗi máy chạy riêng? Nếu dùng chung, app kết nối thẳng tới cơ sở dữ liệu có chấp nhận được không, hay cần một API server riêng?
-2. **(?)** Cần hỗ trợ hệ điều hành nào: chỉ Windows, hay cả macOS và Linux?
-3. **(?)** Có cần Python cho báo cáo không? Nếu Node xuất được Excel/PDF thì bỏ Python để bộ cài đơn giản hơn.
-4. **(?)** Bun có còn dùng không (ví dụ làm test runner)? Electron chạy bằng Node đi kèm.
+1. Nhiều máy dùng chung một PostgreSQL trong mạng nội bộ, ứng dụng kết nối thẳng. Giới hạn của cách này ghi ở ADR-02.
+2. Hỗ trợ Windows 10 trở lên.
+3. Không dùng Python và Bun.
