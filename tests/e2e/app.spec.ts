@@ -1,6 +1,6 @@
 // Kịch bản chấp nhận theo từng vai trò, chạy trên bản build. Ảnh chụp trong docs/images là minh chứng thực thi.
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { todayInVietnam } from '../../src/shared/rules'
@@ -59,6 +59,11 @@ test('TC-E-01 máy mới cài: nhập kết nối CSDL, mở lại không hỏi 
   await page.getByRole('button', { name: 'Kết nối' }).click()
   await expect(page.getByLabel('Tên đăng nhập')).toBeVisible()
   await shot('02-dang-nhap')
+  // Runner Linux không có kho khóa nên ứng dụng không lưu gì; phần còn lại kiểm trên Windows, hệ điều hành đích.
+  if (process.platform === 'linux') {
+    expect(existsSync(join(profile, 'connection.bin'))).toBe(false)
+    return
+  }
   // Chuỗi kết nối trên đĩa phải được mã hóa.
   const saved = readFileSync(join(profile, 'connection.bin')).toString('latin1')
   expect(saved).not.toContain('postgresql://')

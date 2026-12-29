@@ -124,7 +124,12 @@ function registerIpc(): void {
       logError('db:configure', error)
       return fail('Không kết nối được. Kiểm tra địa chỉ, cổng, tài khoản và chắc chắn đã chạy migration')
     }
-    saveConnection(url)
+    try {
+      saveConnection(url)
+    } catch (error) {
+      // Máy không có kho khóa hệ điều hành: vẫn làm việc được, lần mở sau hỏi lại thay vì lưu mật khẩu dạng rõ.
+      logError('db:configure', error)
+    }
     return { ok: true, data: null }
   })
 
