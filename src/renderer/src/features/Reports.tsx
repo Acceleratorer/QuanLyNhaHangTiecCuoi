@@ -27,7 +27,8 @@ export function Reports() {
           ['STT', 'Ngày', 'Số lượng tiệc cưới', 'Doanh thu', 'Tỉ lệ (%)'],
           ...data.days.map((row, index) => [
             index + 1,
-            `${two(row.day)}/${two(data.month)}/${data.year}`,
+            // Dạng năm-tháng-ngày để Excel đọc đúng ở mọi thiết lập vùng của Windows.
+            `${data.year}-${two(data.month)}-${two(row.day)}`,
             row.bookingCount,
             row.revenue,
             row.revenueRatio

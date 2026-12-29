@@ -211,6 +211,10 @@ test('TC-E-05 quản lý đổi quy định, lập báo cáo và xuất CSV', as
       }
     })
     .toMatch(/^\uFEFF"STT","Ngày"/)
+  // Excel vùng Mỹ đọc 08/12 thành 12 tháng 8, nên ngày trong CSV phải theo dạng năm-tháng-ngày.
+  const days = readFileSync(file, 'utf8').split('\r\n').slice(1, -1)
+  expect(days.length).toBeGreaterThan(0)
+  for (const line of days) expect(line).toMatch(/^\d+,"\d{4}-\d{2}-\d{2}",/)
 })
 
 test('TC-E-06 trang giao diện không có quyền Node và không mở được cửa sổ ngoài', async () => {
