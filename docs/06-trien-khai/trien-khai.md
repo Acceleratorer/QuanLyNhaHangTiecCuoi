@@ -64,6 +64,8 @@ Mở `.env` và sửa:
 
 Các biến `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` chỉ dùng khi phát triển. Không gửi hoặc commit file `.env`.
 
+Khi nâng cấp từ bản dùng chung `SEED_PASSWORD`, thêm ba biến mới vào `.env`. Lệnh seed không ghi đè tài khoản đã tồn tại: quản trị viên phải đăng nhập từng tài khoản bằng mật khẩu cũ và đổi sang mật khẩu riêng trước khi bàn giao.
+
 ### 2.2. Tạo CSDL
 
 ```bash
