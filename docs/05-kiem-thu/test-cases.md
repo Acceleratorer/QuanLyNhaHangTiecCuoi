@@ -152,7 +152,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | --- | --- | --- | --- | --- | --- | --- |
 | TC-P-01 | NFR-01 | Tra cứu | 40 lần với từ khóa khác nhau | p95 dưới 1 giây | Đạt | TB |
 | TC-P-02 | NFR-02 | Báo cáo tháng | 20 lần | p95 dưới 3 giây | Đạt | TB |
-| TC-P-03 | NFR-03 | Tải đồng thời | 10 phiên, 500 yêu cầu trộn | Không lỗi hệ thống, đúng 10 yêu cầu trùng bị từ chối | Đạt | Cao |
+| TC-P-03 | NFR-03 | Tải đồng thời | 10 máy, mỗi máy 50 yêu cầu trộn, 5 yêu cầu một lúc | Không lỗi hệ thống, đúng 10 yêu cầu trùng bị từ chối | Đạt | Cao |
 | TC-R-01 | NFR-08 | Máy chủ cắt kết nối | Ngắt mọi kết nối rồi thao tác hai lần | Báo mất kết nối, lần sau hoạt động lại | Đạt | Cao |
 | TC-R-02 | NFR-08 | Không có máy chủ | Đăng nhập khi máy chủ tắt | Báo mất kết nối trong 6 giây | Đạt | TB |
 | TC-R-03 | NFR-07 | Lỗi giữa chừng | Tạo lỗi ở bước ghi dịch vụ | Không có phiếu nào được lưu | Đạt | Cao |

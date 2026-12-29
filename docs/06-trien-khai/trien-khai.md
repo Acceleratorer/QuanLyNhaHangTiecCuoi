@@ -152,7 +152,7 @@ Nhờ `--single-transaction`, nếu khôi phục lỗi giữa chừng thì dữ 
 
 ### 4.3. Diễn tập
 
-Mỗi lần đẩy mã, CI cài CSDL theo mục 2, sao lưu, xóa dữ liệu, khôi phục rồi đối chiếu. Kết quả ở [lần chạy 52496716347](https://github.com/Acceleratorer/QuanLyNhaHangTiecCuoi/actions/runs/52496716347): trước khi xóa và sau khi khôi phục đều có 100 món ăn, 8 tiệc, tổng doanh thu 279.470.000 đồng.
+Mỗi lần đẩy mã, CI cài CSDL theo mục 2, sao lưu, xóa dữ liệu, khôi phục rồi đối chiếu. Kết quả ở [lần chạy 52527756544](https://github.com/Acceleratorer/QuanLyNhaHangTiecCuoi/actions/runs/52527756544): trước khi xóa và sau khi khôi phục đều có 100 món ăn, 8 tiệc, tổng doanh thu 279.470.000 đồng.
 
 ## 5. Vận hành
 

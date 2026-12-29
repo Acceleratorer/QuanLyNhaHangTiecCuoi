@@ -187,7 +187,7 @@ Mỗi lần đẩy mã, GitHub Actions chạy ba job:
 
 Đây là kết quả của lần chạy cuối, sau khi đã sửa các lỗi ở chương 5. Lần chạy đầu tiên của từng nhóm không đạt hoàn toàn: đơn vị 50/51, tích hợp 64/72 (2 không đạt, 6 bị bỏ qua), giao diện 5/6.
 
-Trên CI, cả ba job đều đạt: [lần chạy 52496716347](https://github.com/Acceleratorer/QuanLyNhaHangTiecCuoi/actions/runs/52496716347).
+Trên CI, cả ba job đều đạt: [lần chạy 52527756544](https://github.com/Acceleratorer/QuanLyNhaHangTiecCuoi/actions/runs/52527756544).
 
 Giới hạn: phần cuối của TC-E-01 (mã hóa kết nối và mở lại ứng dụng) chỉ chạy trên Windows, vì máy Linux của CI không có kho khóa.
 
@@ -208,11 +208,11 @@ Giới hạn: phần cuối của TC-E-01 (mã hóa kết nối và mở lại �
 
 | Test case | Chỉ tiêu | Kết quả |
 | --- | --- | --- |
-| TC-P-01 Tra cứu theo tên, 40 lần | p95 dưới 1.000 ms | 14,1 ms |
-| TC-P-02 Báo cáo tháng, 20 lần | p95 dưới 3.000 ms | 16,8 ms |
-| TC-P-03 10 máy trạm, 500 yêu cầu trộn | Không lỗi hệ thống | 0 lỗi, xong trong 2.436 ms |
+| TC-P-01 Tra cứu theo tên, 40 lần | p95 dưới 1.000 ms | 15,4 ms |
+| TC-P-02 Báo cáo tháng, 20 lần | p95 dưới 3.000 ms | 14,2 ms |
+| TC-P-03 10 máy trạm, 500 yêu cầu trộn | Không lỗi hệ thống | 0 lỗi, xong trong 2.258 ms |
 
-Trong TC-P-03 có 10 yêu cầu bị từ chối vì trùng lịch, đúng như thiết kế của test. Thời gian trên chưa gồm độ trễ của mạng nội bộ và thời gian vẽ giao diện. Mười máy trạm được giả lập bằng mười phiên trong cùng một tiến trình, chưa thử với mười máy thật.
+Trong TC-P-03 có 10 yêu cầu bị từ chối vì trùng lịch, đúng như thiết kế của test. Thời gian trên chưa gồm độ trễ của mạng nội bộ và thời gian vẽ giao diện. Mười máy trạm được giả lập trong cùng một tiến trình, mỗi máy có nhóm kết nối riêng và gửi 5 yêu cầu một lúc; chưa thử với mười máy thật.
 
 ### 4.4. Phục hồi và bảo mật
 
@@ -261,6 +261,7 @@ Cả bảy lỗi đã sửa và có test giữ lại để chống tái phát.
 - BUG-04 và BUG-06 chỉ lộ ra khi môi trường khác bình thường. Vì vậy test phục hồi và CI trên hệ điều hành khác vẫn có ích dù sản phẩm chỉ chạy trên Windows.
 - BUG-07 không phải lỗi lập trình mà là hai tài liệu hiểu khác nhau một yêu cầu còn để ngỏ. TC-D-01 giữ cho script CSDL và ứng dụng luôn tính giống nhau.
 - Lỗi của chính mã kiểm thử cũng xuất hiện: sai tên cột, hai phiên đăng nhập tạo dữ liệu chồng nhau, thiếu bước mở lại ứng dụng ở TC-E-01. Các lỗi này đã sửa và không tính vào bảng trên.
+- TC-P-03 từng đạt rồi hỏng ở một lần chạy CI trên máy chậm hơn khoảng 5 lần: test cho cả mười máy trạm dùng chung 5 kết nối nên 120 yêu cầu chờ quá 5 giây. Nay mỗi máy có nhóm kết nối riêng như khi chạy thật.
 
 ## 6. Đánh giá
 
