@@ -127,13 +127,18 @@ describe('F02 Nhận đặt tiệc', () => {
     expect((await reception.call('bookings:create', await bookingData({ depositAmount }))).ok).toBe(expected)
   })
 
-  it('TC-F02-08 từ chối món, ca, sảnh đã ngừng sử dụng', async () => {
+  it('TC-F02-08 từ chối món, dịch vụ, ca, sảnh đã ngừng sử dụng', async () => {
     const dish = await dishId(1_500_000)
     await db.dish.update({ where: { id: dish }, data: { isActive: false } })
     expect(await reception.call('bookings:create', await bookingData({ dishes: [{ dishId: dish }] }))).toMatchObject({
       ok: false,
       error: 'Có món ăn không còn được phục vụ'
     })
+    const service = await serviceId('Dịch vụ ngừng cung cấp', 100_000)
+    await db.service.update({ where: { id: service }, data: { isActive: false } })
+    expect(
+      await reception.call('bookings:create', await bookingData({ services: [{ serviceId: service, quantity: 1 }] }))
+    ).toMatchObject({ ok: false, error: 'Có dịch vụ không còn được cung cấp' })
     expect((await reception.call('bookings:create', await bookingData({ shiftId: 999 }))).ok).toBe(false)
     expect((await reception.call('bookings:create', await bookingData({ hallId: 999 }))).ok).toBe(false)
   })
