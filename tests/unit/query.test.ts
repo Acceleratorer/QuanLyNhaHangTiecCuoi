@@ -31,9 +31,18 @@ it('khóa lưu ngay khi đổi hoặc xóa ngày, chỉ mở khi bản xem trư�
 
   await act(async () => root.render(createElement(Invoice, { date: '2026-12-21' })))
   expect(container.querySelector('button')!.disabled).toBe(true)
-  await act(async () => pending.get('2026-12-21')!({ ok: true, data: { paidAt: '2026-12-21' } }))
+  const staleRequest = pending.get('2026-12-21')!
+  await act(async () => root.render(createElement(Invoice, { date: '2026-12-20' })))
+  expect(container.querySelector('button')!.disabled).toBe(true)
+  await act(async () => staleRequest({ ok: true, data: { paidAt: '2026-12-21' } }))
+  expect(container.querySelector('button')!.disabled).toBe(true)
+  await act(async () => pending.get('2026-12-20')!({ ok: true, data: { paidAt: '2026-12-20' } }))
   expect(container.querySelector('button')!.disabled).toBe(false)
 
   await act(async () => root.render(createElement(Invoice, { date: '' })))
   expect(container.querySelector('button')!.disabled).toBe(true)
+  await act(async () => root.render(createElement(Invoice, { date: '2026-12-20' })))
+  expect(container.querySelector('button')!.disabled).toBe(true)
+  await act(async () => pending.get('2026-12-20')!({ ok: true, data: { paidAt: '2026-12-20' } }))
+  expect(container.querySelector('button')!.disabled).toBe(false)
 })

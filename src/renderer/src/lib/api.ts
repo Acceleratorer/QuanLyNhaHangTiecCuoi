@@ -1,5 +1,5 @@
 // Gọi main process qua window.api và hook tải dữ liệu.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Bridge, Channel, Input, Output, Result } from '../../../shared/api'
 
 declare global {
@@ -23,22 +23,23 @@ export const messageOf = (error: unknown): string => (error instanceof Error ? e
 export function useQuery<C extends Channel>(channel: C, input: Input<C> | null) {
   const key = input === undefined ? '' : JSON.stringify(input)
   const [version, setVersion] = useState(0)
-  const [state, setState] = useState<{ channel: C; key: string; version: number; data?: Output<C>; error?: string }>()
+  // Mỗi lần đổi tham số hoặc tải lại có một định danh mới, kể cả khi quay lại giá trị cũ.
+  const request = useMemo(() => ({ channel, key, version }), [channel, key, version])
+  const [state, setState] = useState<{ request: typeof request; data?: Output<C>; error?: string }>()
 
   useEffect(() => {
-    if (key === 'null') return
+    if (request.key === 'null') return
     let alive = true
-    call(channel, (key ? JSON.parse(key) : undefined) as Input<C>)
-      .then((data) => alive && setState({ channel, key, version, data }))
-      .catch((error: unknown) => alive && setState({ channel, key, version, error: messageOf(error) }))
+    call(request.channel, (request.key ? JSON.parse(request.key) : undefined) as Input<C>)
+      .then((data) => alive && setState({ request, data }))
+      .catch((error: unknown) => alive && setState({ request, error: messageOf(error) }))
     return () => {
       alive = false
     }
-  }, [channel, key, version])
+  }, [request])
 
   const reload = useCallback(() => setVersion((value) => value + 1), [])
-  const current =
-    key !== 'null' && state?.channel === channel && state.key === key && state.version === version ? state : undefined
+  const current = request.key !== 'null' && state?.request === request ? state : undefined
   return { data: current?.data, error: current?.error, reload }
 }
 
