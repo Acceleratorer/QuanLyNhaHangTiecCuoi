@@ -99,7 +99,18 @@ export function InvoiceForm() {
   const { busy, error, run } = useAction()
   const save = () =>
     void run(async () => {
-      const { id } = await call('invoices:create', { bookingId, paidAt })
+      if (!preview.data) return
+      let id: number
+      try {
+        ;({ id } = await call('invoices:create', {
+          bookingId,
+          paidAt,
+          confirmedRegulation: { penaltyEnabled: preview.data.penaltyEnabled, penaltyRate: preview.data.penaltyRate }
+        }))
+      } catch (reason) {
+        preview.reload()
+        throw reason
+      }
       void navigate(`/hoa-don/${id}`, { replace: true, state: { message: 'Đã lập hóa đơn' } })
     })
   return (

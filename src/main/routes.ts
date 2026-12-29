@@ -56,7 +56,7 @@ export const routes = {
   'bookings:get': route({ roles: ALL_ROLES, input: s.idInput, run: (ctx, { id }) => bookings.getBooking(ctx, id) }),
 
   'invoices:preview': route({ roles: CASHIER, input: s.invoiceInput, run: invoices.previewInvoice }),
-  'invoices:create': route({ roles: CASHIER, input: s.invoiceInput, run: invoices.createInvoice }),
+  'invoices:create': route({ roles: CASHIER, input: s.invoiceCreateInput, run: invoices.createInvoice }),
   'invoices:get': route({ roles: CASHIER, input: s.idInput, run: (ctx, { id }) => invoices.getInvoice(ctx, id) }),
 
   'reports:monthly': route({ roles: MANAGER, input: s.reportInput, run: reports.monthlyReport }),

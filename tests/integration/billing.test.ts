@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { bookingData, db, dishId, loggedIn, reset, serviceId } from './helpers'
 
+const REGULATION = { penaltyEnabled: true, penaltyRate: 1 }
+
 type Station = Awaited<ReturnType<typeof loggedIn>>
 let reception: Station
 let cashier: Station
@@ -34,7 +36,11 @@ describe('F04 Lập hóa đơn', () => {
     const preview = await cashier.ok('invoices:preview', { bookingId, paidAt: '2026-12-20' })
     const expected = { total: 11_000_000, penalty: 0, remainingAmount: 10_000_000 }
     expect(preview).toMatchObject(expected)
-    const { id } = await cashier.ok('invoices:create', { bookingId, paidAt: '2026-12-20' })
+    const { id } = await cashier.ok('invoices:create', {
+      bookingId,
+      paidAt: '2026-12-20',
+      confirmedRegulation: REGULATION
+    })
     expect(await cashier.ok('invoices:get', { id })).toMatchObject({
       ...expected,
       tableTotal: 10_000_000,
@@ -44,9 +50,33 @@ describe('F04 Lập hóa đơn', () => {
     })
   })
 
+  it('từ chối lưu nếu quy định đổi sau khi xem trước, cho xác nhận lại', async () => {
+    const bookingId = await newBooking()
+    const input = { bookingId, paidAt: '2026-12-23' }
+    const preview = await cashier.ok('invoices:preview', input)
+    await manager.ok('regulations:save', { penaltyEnabled: true, penaltyRate: 2 })
+    expect(
+      await cashier.call('invoices:create', {
+        ...input,
+        confirmedRegulation: { penaltyEnabled: preview.penaltyEnabled, penaltyRate: preview.penaltyRate }
+      })
+    ).toMatchObject({ ok: false, error: /thay đổi/ })
+    expect(await db.invoice.count()).toBe(0)
+    const updated = await cashier.ok('invoices:preview', input)
+    const invoice = await cashier.ok('invoices:create', {
+      ...input,
+      confirmedRegulation: { penaltyEnabled: updated.penaltyEnabled, penaltyRate: updated.penaltyRate }
+    })
+    expect((await cashier.ok('invoices:get', { id: invoice.id })).penalty).toBe(updated.penalty)
+  })
+
   it('TC-F04-02 trễ 3 ngày: phạt 1%/ngày trên tổng hóa đơn', async () => {
     const bookingId = await newBooking()
-    const { id } = await cashier.ok('invoices:create', { bookingId, paidAt: '2026-12-23' })
+    const { id } = await cashier.ok('invoices:create', {
+      bookingId,
+      paidAt: '2026-12-23',
+      confirmedRegulation: REGULATION
+    })
     expect(await cashier.ok('invoices:get', { id })).toMatchObject({
       daysLate: 3,
       penalty: 330_000,
@@ -71,7 +101,7 @@ describe('F04 Lập hóa đơn', () => {
 
   it('TC-F04-05 mỗi tiệc chỉ có một hóa đơn, kể cả khi hai máy lưu cùng lúc', async () => {
     const bookingId = await newBooking()
-    const input = { bookingId, paidAt: '2026-12-20' }
+    const input = { bookingId, paidAt: '2026-12-20', confirmedRegulation: REGULATION }
     const results = await Promise.all([cashier.call('invoices:create', input), manager.call('invoices:create', input)])
     expect(results.filter((result) => result.ok)).toHaveLength(1)
     expect(await cashier.call('invoices:create', input)).toEqual({ ok: false, error: 'Tiệc này đã có hóa đơn' })
@@ -91,7 +121,7 @@ describe('F04 Lập hóa đơn', () => {
   it('TC-F04-07 tra cứu tiệc chưa có hóa đơn', async () => {
     const paid = await newBooking('2026-12-20')
     const unpaid = await newBooking('2026-12-21')
-    await cashier.ok('invoices:create', { bookingId: paid, paidAt: '2026-12-20' })
+    await cashier.ok('invoices:create', { bookingId: paid, paidAt: '2026-12-20', confirmedRegulation: REGULATION })
     const rows = await cashier.ok('bookings:search', { unpaidOnly: true })
     expect(rows.map((row) => row.id)).toEqual([unpaid])
   })
@@ -105,7 +135,11 @@ describe('F05 Báo cáo tháng', () => {
       ['2026-12-22', '2026-12-23'],
       ['2026-12-31', '2027-01-01']
     ] as const)
-      await cashier.ok('invoices:create', { bookingId: await newBooking(eventDate), paidAt })
+      await cashier.ok('invoices:create', {
+        bookingId: await newBooking(eventDate),
+        paidAt,
+        confirmedRegulation: REGULATION
+      })
     const report = await manager.ok('reports:monthly', { month: 12, year: 2026 })
     expect(report).toEqual({
       month: 12,
@@ -125,7 +159,7 @@ describe('F05 Báo cáo tháng', () => {
 
   it('TC-F05-03 lập lại báo cáo thì thay bản cũ, không nhân đôi', async () => {
     const bookingId = await newBooking()
-    await cashier.ok('invoices:create', { bookingId, paidAt: '2026-12-20' })
+    await cashier.ok('invoices:create', { bookingId, paidAt: '2026-12-20', confirmedRegulation: REGULATION })
     await manager.ok('reports:monthly', { month: 12, year: 2026 })
     await manager.ok('reports:monthly', { month: 12, year: 2026 })
     const reports = await db.monthlyReport.findMany({ where: { month: 12, year: 2026 }, include: { details: true } })
@@ -148,7 +182,11 @@ describe('F06 Thay đổi quy định', () => {
   })
 
   it('TC-F06-02 đổi tỷ lệ phạt không làm thay đổi hóa đơn đã lập', async () => {
-    const { id } = await cashier.ok('invoices:create', { bookingId: await newBooking(), paidAt: '2026-12-23' })
+    const { id } = await cashier.ok('invoices:create', {
+      bookingId: await newBooking(),
+      paidAt: '2026-12-23',
+      confirmedRegulation: REGULATION
+    })
     await manager.ok('regulations:save', { penaltyEnabled: true, penaltyRate: 2.5 })
     expect((await cashier.ok('invoices:get', { id })).penalty).toBe(330_000)
     const next = await newBooking('2026-12-21')

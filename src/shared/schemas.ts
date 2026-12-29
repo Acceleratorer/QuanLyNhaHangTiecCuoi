@@ -113,6 +113,7 @@ export const bookingFilter = z.object({
 })
 
 export const invoiceInput = z.object({ bookingId: id, paidAt: isoDate })
+export const invoiceCreateInput = invoiceInput.extend({ confirmedRegulation: regulationInput })
 export const reportInput = z.object({
   month: z.number({ error: 'Tháng không hợp lệ' }).int().min(1, 'Tháng không hợp lệ').max(12, 'Tháng không hợp lệ'),
   year: z.number({ error: 'Năm không hợp lệ' }).int().min(2000, 'Năm không hợp lệ').max(2100, 'Năm không hợp lệ')

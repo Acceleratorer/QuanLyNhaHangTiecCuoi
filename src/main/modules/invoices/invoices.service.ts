@@ -1,7 +1,7 @@
 // F04: tính, lưu và xem hóa đơn thanh toán (BM4) theo QĐ4.
 import type { z } from 'zod'
 import { calculateInvoice, daysLate } from '../../../shared/rules'
-import type { invoiceInput } from '../../../shared/schemas'
+import type { invoiceCreateInput, invoiceInput } from '../../../shared/schemas'
 import { toDate, toIso } from '../../lib/db'
 import { AppError, rejectDuplicate } from '../../lib/errors'
 import type { Context } from '../../lib/route'
@@ -19,31 +19,43 @@ export async function previewInvoice(ctx: Context, input: z.output<typeof invoic
 }
 
 /** Lập hóa đơn. Số tiền luôn được tính lại ở đây, không nhận từ giao diện. */
-export async function createInvoice(ctx: Context, input: z.output<typeof invoiceInput>) {
-  const { booking, ...amounts } = await previewInvoice(ctx, input)
+export async function createInvoice(ctx: Context, input: z.output<typeof invoiceCreateInput>) {
+  const { booking } = await previewInvoice(ctx, input)
   const invoice = await rejectDuplicate('Tiệc này đã có hóa đơn', () =>
-    ctx.db.invoice.create({
-      data: {
-        bookingId: booking.id,
-        paidAt: toDate(input.paidAt),
-        tableCount: booking.tableCount,
-        tablePrice: booking.tablePrice,
-        depositAmount: booking.depositAmount,
-        tableTotal: amounts.tableTotal,
-        serviceTotal: amounts.serviceTotal,
-        total: amounts.total,
-        penalty: amounts.penalty,
-        remainingAmount: amounts.remainingAmount,
-        details: {
-          create: booking.services.map((line) => ({
-            serviceId: line.serviceId,
-            serviceName: line.name,
-            quantity: line.quantity,
-            unitPrice: line.unitPrice,
-            amount: line.quantity * line.unitPrice
-          }))
+    ctx.db.$transaction(async (tx) => {
+      // Khóa quy định đến khi lưu xong, tránh thay đổi giữa xác nhận và ghi hóa đơn.
+      await tx.$queryRaw`SELECT id FROM regulations WHERE id = 1 FOR SHARE`
+      const current = await tx.regulation.findUniqueOrThrow({ where: { id: 1 } })
+      const regulation = { penaltyEnabled: current.penaltyEnabled, penaltyRate: Number(current.penaltyRate) }
+      if (
+        regulation.penaltyEnabled !== input.confirmedRegulation.penaltyEnabled ||
+        regulation.penaltyRate !== input.confirmedRegulation.penaltyRate
+      )
+        throw new AppError('Quy định phạt đã thay đổi, hãy xem và xác nhận lại hóa đơn')
+      const amounts = calculateInvoice({ ...booking, ...regulation, paidAt: input.paidAt })
+      return tx.invoice.create({
+        data: {
+          bookingId: booking.id,
+          paidAt: toDate(input.paidAt),
+          tableCount: booking.tableCount,
+          tablePrice: booking.tablePrice,
+          depositAmount: booking.depositAmount,
+          tableTotal: amounts.tableTotal,
+          serviceTotal: amounts.serviceTotal,
+          total: amounts.total,
+          penalty: amounts.penalty,
+          remainingAmount: amounts.remainingAmount,
+          details: {
+            create: booking.services.map((line) => ({
+              serviceId: line.serviceId,
+              serviceName: line.name,
+              quantity: line.quantity,
+              unitPrice: line.unitPrice,
+              amount: line.quantity * line.unitPrice
+            }))
+          }
         }
-      }
+      })
     })
   )
   return { id: invoice.id }
