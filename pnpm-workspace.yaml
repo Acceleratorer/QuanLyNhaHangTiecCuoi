@@ -1,0 +1,10 @@
+# Electron Builder và Electron cần node_modules phẳng.
+nodeLinker: hoisted
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  '@embedded-postgres/windows-x64': true
+  '@embedded-postgres/linux-x64': true
+  esbuild: true
+  prisma: true
+  '@prisma/engines': true

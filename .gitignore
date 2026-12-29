@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+coverage/
+test-results/
+playwright-report/
+src/main/generated/
+.env
+*.log
+*.tsbuildinfo
+backups/
+.pgdata/
