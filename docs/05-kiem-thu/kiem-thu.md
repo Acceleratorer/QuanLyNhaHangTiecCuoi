@@ -17,7 +17,7 @@ Không kiểm thử: đổi hoặc hủy tiệc, quản lý tài khoản, cổng
 | Đơn vị | Hàm tính tiền, ngày trễ, báo cáo; schema đầu vào | Vitest, không cần CSDL | TC-U |
 | Tích hợp | Kênh IPC, phân quyền, nghiệp vụ, PostgreSQL thật | Vitest gọi đúng cửa `dispatch.ts` mà ứng dụng dùng | TC-A, TC-F, TC-D |
 | Hệ thống | Hiệu năng, tải đồng thời, phục hồi, bảo mật; toàn bộ ứng dụng qua giao diện | Vitest với 10.000 tiệc; Playwright điều khiển bản build Electron | TC-P, TC-R, TC-S, TC-E |
-| Chấp nhận | Người dùng thực hiện công việc hằng ngày | Làm tay theo kịch bản ở mục 6.3 | UAT |
+| Chấp nhận | Người dùng thực hiện công việc hằng ngày | Chạy theo kịch bản ở mục 6.3 | UAT |
 
 Tích hợp theo hướng từ dưới lên: quy tắc thuần, rồi service với CSDL, rồi giao diện. Không dùng CSDL giả lập, vì các quy định quan trọng nhất (chống trùng lịch, mỗi tiệc một hóa đơn) do ràng buộc của PostgreSQL bảo đảm.
 
@@ -41,13 +41,7 @@ Dữ liệu kiểm thử nằm trong CSDL riêng (`wedding_test`, `wedding_e2e`)
 | Kết thúc | 100% test case ưu tiên Cao đạt; không còn lỗi nghiêm trọng chưa sửa; độ phủ câu lệnh của phần nghiệp vụ từ 80% |
 | Tạm dừng | Không áp dụng được migration hoặc không đăng nhập được |
 
-### 1.5. Phân công và rủi ro
-
-| Vai trò | Người thực hiện |
-| --- | --- |
-| Lập kế hoạch, viết test tự động | `<điền>` |
-| Kiểm thử chấp nhận | `<điền>` |
-| Duyệt kết quả | `<điền>` |
+### 1.5. Rủi ro
 
 | Rủi ro | Cách giảm |
 | --- | --- |
@@ -252,14 +246,16 @@ Các ảnh dưới đây do test E2E tự chụp khi chạy trên bản build.
 | BUG-05 | Thấp | Trình đọc màn hình đọc cả câu gợi ý vào tên ô nhập | Gợi ý đặt bên trong nhãn | Tách gợi ý khỏi nhãn | TC-E-03 |
 | BUG-06 | Trung bình | Kết nối được CSDL nhưng vẫn kẹt ở màn hình kết nối | Máy không có kho khóa nên bước lưu kết nối gây lỗi | Tiếp tục làm việc, không lưu mật khẩu dạng rõ | TC-E-01 trên CI |
 | BUG-07 | Cao | Tiền phạt của ứng dụng thấp hơn script thiết kế CSDL: 300.000 so với 330.000 đồng | SRS để ngỏ cơ sở tính phạt (C04); ứng dụng trừ cọc trước khi tính, script tính trên tổng hóa đơn | Tính trên tổng hóa đơn theo script, ghi rõ trong SRS | TC-D-01 |
+| BUG-08 | Trung bình | Excel vùng Mỹ đọc ngày 08/12 trong CSV báo cáo thành 12 tháng 8 | CSV ghi ngày dạng ngày/tháng/năm, Excel đọc theo vùng của Windows | Ghi ngày dạng năm-tháng-ngày | TC-E-05 |
 
-Cả bảy lỗi đã sửa và có test giữ lại để chống tái phát.
+Cả tám lỗi đã sửa và có test giữ lại để chống tái phát.
 
 ### 5.2. Phân tích
 
-- Ba trong bảy lỗi (BUG-01, 02, 03) nằm ở dữ liệu biên hoặc trạng thái ít gặp. Dùng thử theo luồng chính sẽ không thấy.
+- Ba trong tám lỗi (BUG-01, 02, 03) nằm ở dữ liệu biên hoặc trạng thái ít gặp. Dùng thử theo luồng chính sẽ không thấy.
 - BUG-04 và BUG-06 chỉ lộ ra khi môi trường khác bình thường. Vì vậy test phục hồi và CI trên hệ điều hành khác vẫn có ích dù sản phẩm chỉ chạy trên Windows.
 - BUG-07 không phải lỗi lập trình mà là hai tài liệu hiểu khác nhau một yêu cầu còn để ngỏ. TC-D-01 giữ cho script CSDL và ứng dụng luôn tính giống nhau.
+- BUG-08 lộ ra khi mở file bằng Excel thật ở UAT-05. Bản PDF nộp lần 5 ghi đây là lỗi còn lại; mã được sửa sau khi nộp. Test tự động trước đó chỉ kiểm tra dòng tiêu đề của CSV.
 - Lỗi của chính mã kiểm thử cũng xuất hiện: sai tên cột, hai phiên đăng nhập tạo dữ liệu chồng nhau, thiếu bước mở lại ứng dụng ở TC-E-01. Các lỗi này đã sửa và không tính vào bảng trên.
 - TC-P-03 từng đạt rồi hỏng ở một lần chạy CI trên máy chậm hơn khoảng 5 lần: test cho cả mười máy trạm dùng chung 5 kết nối nên 120 yêu cầu chờ quá 5 giây. Nay mỗi máy có nhóm kết nối riêng như khi chạy thật.
 
@@ -291,9 +287,9 @@ Kết quả này trùng với TC-U-07, TC-F04-02 và với trigger trong script 
 | Test case ưu tiên Cao đạt 100% | Đạt |
 | Không còn lỗi nghiêm trọng đã biết | Đạt |
 | Độ phủ câu lệnh từ 80% | Đạt |
-| Kiểm thử chấp nhận | Chưa thực hiện |
+| Kiểm thử chấp nhận | 6/6 kịch bản đạt khi chạy bằng công cụ; thành viên nhóm chưa tự thao tác lại |
 
-Phần kiểm thử tự động đã đạt tiêu chí. Sản phẩm chưa nên coi là được nghiệm thu cho đến khi có kết quả ở mục 6.3.
+Phần kiểm thử tự động đã đạt tiêu chí. Sản phẩm chưa nên coi là được nghiệm thu cho đến khi thành viên nhóm tự thao tác lại các kịch bản ở mục 6.3.
 
 Những điều chưa kiểm thử:
 
@@ -306,13 +302,13 @@ Những điều chưa kiểm thử:
 
 ### 6.3. Kiểm thử chấp nhận
 
-Alpha do thành viên nhóm thực hiện trên máy phát triển, beta do người ngoài nhóm thực hiện trên bản cài. Cột kết quả để trống cho người thử tự ghi.
+Kiểm thử chấp nhận chỉ thực hiện trong nội bộ nhóm. Kết quả dưới đây là của lần chạy ngày 29/12/2026 trên máy phát triển: Claude Code điều khiển bản build của ứng dụng qua Playwright, bấm và nhập theo đúng từng kịch bản, rồi so với số tính tay. Các bước cụ thể: [huong-dan-uat.md](huong-dan-uat.md).
 
-| Mã | Vai trò | Kịch bản | Kết quả mong đợi | Kết quả | Người thử, ngày |
-| --- | --- | --- | --- | --- | --- |
-| UAT-01 | Tiếp nhận | Thêm một sảnh rồi sửa số bàn | Danh sách hiện đúng thông tin mới | `<điền>` | `<điền>` |
-| UAT-02 | Tiếp nhận | Nhận một tiệc có 6 món và 2 dịch vụ | Phiếu được lưu, in được PDF | `<điền>` | `<điền>` |
-| UAT-03 | Tiếp nhận | Đặt lại đúng sảnh, ngày, ca đó | Không đặt được và hiểu vì sao | `<điền>` | `<điền>` |
-| UAT-04 | Thanh toán | Tìm tiệc theo số điện thoại rồi lập hóa đơn trễ hạn | Tiền phạt đúng với tính tay | `<điền>` | `<điền>` |
-| UAT-05 | Quản lý | Tắt phạt, lập báo cáo tháng, mở file CSV bằng Excel | Chữ tiếng Việt và số liệu hiển thị đúng | `<điền>` | `<điền>` |
-| UAT-06 | Quản lý | Đổi mật khẩu rồi đăng nhập lại | Mật khẩu cũ không dùng được nữa | `<điền>` | `<điền>` |
+| Mã | Vai trò | Kịch bản | Kết quả mong đợi | Kết quả |
+| --- | --- | --- | --- | --- |
+| UAT-01 | Tiếp nhận | Thêm một sảnh rồi sửa số bàn | Danh sách hiện đúng thông tin mới | Đạt, sảnh mới hiện 25 bàn |
+| UAT-02 | Tiếp nhận | Nhận một tiệc có 6 món và 2 dịch vụ | Phiếu được lưu, in được PDF | Đạt, tổng 17.300.000 đồng, có file PDF |
+| UAT-03 | Tiếp nhận | Đặt lại đúng sảnh, ngày, ca đó | Không đặt được và hiểu vì sao | Đạt, sảnh ghi "đã đặt" và không chọn được |
+| UAT-04 | Thanh toán | Tìm tiệc theo số điện thoại rồi lập hóa đơn trễ hạn | Tiền phạt đúng với tính tay | Đạt, phạt 2.732.000 đồng, còn lại 61.032.000 đồng |
+| UAT-05 | Quản lý | Tắt phạt, lập báo cáo tháng, mở file CSV bằng Excel | Chữ tiếng Việt và số liệu hiển thị đúng | Lần đầu đạt một phần do BUG-08; đạt sau khi sửa. Tắt phạt thì tiền phạt bằng 0; báo cáo 4 dòng, tổng 248.400.000 đồng |
+| UAT-06 | Quản lý | Đổi mật khẩu rồi đăng nhập lại | Mật khẩu cũ không dùng được nữa | Đạt, mật khẩu cũ bị từ chối |

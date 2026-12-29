@@ -33,8 +33,9 @@ Trước khi viết mã, AI đã đọc tài liệu của nhóm và của môn, 
 | Gợi ý nằm trong nhãn ô nhập, trình đọc màn hình đọc sai tên ô | TC-E-03 |
 | Workflow CI dùng `checkout@v4`, không đọc được repo SHA-256 | Lần chạy CI đầu tiên |
 | Tự chọn cách tính phạt trên phần còn lại sau cọc, khác script CSDL của nhóm | Đối chiếu với `Database_ERD.sql`, TC-D-01 |
+| Ngày trong CSV dạng ngày/tháng/năm, Excel vùng Mỹ đọc nhầm ngày và tháng | Mở file bằng Excel khi chạy UAT-05 |
 
-Mã do AI sinh biên dịch được và nhìn hợp lý ở cả tám trường hợp. Lỗi chỉ lộ ra khi chạy với CSDL thật, giá trị biên, môi trường khác, hoặc khi đối chiếu với tài liệu của nhóm.
+Mã do AI sinh biên dịch được và nhìn hợp lý ở cả chín trường hợp. Lỗi chỉ lộ ra khi chạy với CSDL thật, giá trị biên, môi trường khác, hoặc khi đối chiếu với tài liệu của nhóm.
 
 ## 4. Đánh giá
 
@@ -45,5 +46,5 @@ Mã do AI sinh biên dịch được và nhìn hợp lý ở cả tám trường
 **Việc nhóm cần tự làm trước khi nộp hoặc bảo vệ:**
 
 - Đọc và giải thích được `dispatch.ts`, `bookings.service.ts`, `invoices.service.ts`, `rules.ts`.
-- Dùng thử ứng dụng và ghi kết quả kiểm thử chấp nhận.
+- Tự thao tác lại 6 kịch bản kiểm thử chấp nhận.
 - Nhận xét của từng thành viên: `<điền>`

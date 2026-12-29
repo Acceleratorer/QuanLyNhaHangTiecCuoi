@@ -56,7 +56,7 @@ Cần thấy:
 ## UAT-05, bước 4 và 5: Báo cáo tháng (`quanly`)
 
 4. Báo cáo tháng, tháng 12 năm 2026. Cần thấy 4 dòng, tổng doanh thu 248.400.000 (không gồm tiền phạt).
-5. Xuất CSV và mở bằng Excel. Cần thấy chữ có dấu đúng và số liệu trùng màn hình.
+5. Xuất CSV và mở bằng Excel. Cần thấy chữ có dấu đúng và số liệu trùng màn hình. Cách hiện ngày tùy vùng của Windows, ví dụ 8/12/2026 hoặc 12/8/2026 cho ngày 8 tháng 12.
 
 ## UAT-06: Đổi mật khẩu (`quanly`)
 

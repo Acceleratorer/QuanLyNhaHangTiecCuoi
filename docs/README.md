@@ -30,4 +30,4 @@ flowchart LR
 
 ## Bản nộp bài
 
-`docs/nop-bai/` có file Word và PDF tạo từ hai file Markdown ở bước 5 và 6. Các ô `<điền>` điền trong file Word rồi xuất lại PDF. Sửa nội dung khác thì sửa cả file Markdown để hai bản không lệch nhau.
+`docs/nop-bai/` có file Word và PDF tạo từ hai file Markdown ở bước 5 và 6. Đây là bản đã nộp ngày 29/12/2026, giữ nguyên. Lỗi ngày trong CSV mà bản này ghi là còn lại đã được sửa sau khi nộp (BUG-08 trong [tài liệu kiểm thử](05-kiem-thu/kiem-thu.md)).

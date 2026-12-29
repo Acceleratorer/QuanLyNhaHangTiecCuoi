@@ -167,5 +167,5 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-E-02 | CR-01 | Menu theo vai trò | Đăng nhập sai rồi đúng bằng tài khoản tiếp nhận | Báo lỗi; không thấy báo cáo và quy định | Đạt | Cao |
 | TC-E-03 | F01, F02 | Luồng tiếp nhận | Thêm sảnh, đặt tiệc 20 bàn, đặt lại cùng suất | Tổng 24.100.000; sảnh bị khóa vì đã đặt | Đạt | Cao |
 | TC-E-04 | F03, F04 | Luồng thanh toán | Tìm tiệc, lập hóa đơn trễ 4 ngày, lưu PDF | Phạt đúng 4%; file PDF hợp lệ | Đạt | Cao |
-| TC-E-05 | F05, F06 | Luồng quản lý | Đổi tỷ lệ phạt, thêm ca, lập báo cáo, xuất CSV | Lưu được; CSV đúng định dạng | Đạt | Cao |
+| TC-E-05 | F05, F06 | Luồng quản lý | Đổi tỷ lệ phạt, thêm ca, lập báo cáo, xuất CSV | Lưu được; CSV đúng định dạng, ngày dạng năm-tháng-ngày | Đạt | Cao |
 | TC-E-06 | NFR-04 | Cô lập giao diện | Kiểm tra quyền của trang, mở cửa sổ ngoài | Không có Node, không mở được | Đạt | Cao |
