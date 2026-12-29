@@ -165,7 +165,7 @@ Luồng chính:
 
 1. Chọn phiếu đặt tiệc. Hệ thống lấy người đặt, số bàn, tiền cọc và giá dịch vụ từ phiếu.
 2. Nhập ngày thanh toán. Hệ thống so với ngày tiệc và cấu hình phạt.
-3. Xem các khoản rồi xác nhận lưu. Hệ thống lưu hóa đơn.
+3. Xem các khoản rồi xác nhận lưu. Hệ thống lưu hóa đơn. Nếu quy định phạt thay đổi từ lúc xem trước, hệ thống yêu cầu xem và xác nhận lại.
 
 Luồng phụ:
 

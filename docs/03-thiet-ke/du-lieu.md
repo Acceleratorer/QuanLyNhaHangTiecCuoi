@@ -87,6 +87,8 @@ erDiagram
 | CTBaoCaoDoanhSo | `monthly_report_details` | `Ngay` lưu số ngày trong tháng |
 | (không có) | `users` | CR-01 |
 
+Khi nâng cấp cơ sở dữ liệu cũ, migration điền loại sảnh và giờ ca theo danh mục hiện có. Nếu các giá trị này đã từng thay đổi trước khi nâng cấp, dữ liệu gốc lúc đặt không còn sẵn để khôi phục.
+
 Tên bảng và cột dùng tiếng Anh theo quy ước trong `AGENTS.md`. Khóa chính là số tự tăng thay cho VARCHAR(20); mã hiển thị (PDT00001, HD00001) tạo từ khóa này.
 
 Ghi chú trong ERD nói `CTHD.DonGia` là giá lúc lập hóa đơn. Điều này trái với QĐ4. Hệ thống chép giá từ `booking_services.unit_price`, tức giá lúc đặt, đúng với đường "copy DonGia" vẽ trong chính sơ đồ.
