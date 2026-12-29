@@ -36,7 +36,9 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://wedding:ci-only@127.0.0.1:5433/wedding_test
       E2E_DATABASE_URL: postgresql://wedding:ci-only@127.0.0.1:5433/wedding_e2e
-      SEED_PASSWORD: ci-only-password
+      SEED_PASSWORD_RECEPTION: ci-only-reception
+      SEED_PASSWORD_CASHIER: ci-only-cashier
+      SEED_PASSWORD_MANAGER: ci-only-manager
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

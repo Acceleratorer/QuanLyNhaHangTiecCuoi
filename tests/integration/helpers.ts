@@ -14,6 +14,7 @@ export const db = createDb(url)
 export const TODAY = '2026-12-10'
 /** Mật khẩu ngẫu nhiên cho mỗi lần chạy, không cần lưu trong mã nguồn. */
 export const PASSWORD = randomBytes(12).toString('hex')
+export const PASSWORDS = { tiepnhan: PASSWORD, thanhtoan: `${PASSWORD}-cashier`, quanly: `${PASSWORD}-manager` }
 
 /** Xóa sạch rồi nạp lại dữ liệu gốc. */
 export async function reset(): Promise<void> {
@@ -21,7 +22,7 @@ export async function reset(): Promise<void> {
     `TRUNCATE hall_types, halls, shifts, dishes, services, regulations, users, bookings, booking_dishes,
      booking_services, invoices, invoice_details, monthly_reports, monthly_report_details RESTART IDENTITY CASCADE`
   )
-  await seedBase(db, PASSWORD)
+  await seedBase(db, PASSWORDS)
 }
 
 export type Username = 'tiepnhan' | 'thanhtoan' | 'quanly'
@@ -54,7 +55,7 @@ export function workstation(today = TODAY, database = db) {
 
 export async function loggedIn(username: Username, today = TODAY, database = db) {
   const station = workstation(today, database)
-  await station.ok('auth:login', { username, password: PASSWORD })
+  await station.ok('auth:login', { username, password: PASSWORDS[username] })
   return station
 }
 

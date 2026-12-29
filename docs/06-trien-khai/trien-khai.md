@@ -59,7 +59,7 @@ Mở `.env` và sửa:
 | `POSTGRES_PASSWORD` | Mật khẩu CSDL | Mật khẩu mạnh, chỉ gồm chữ và số |
 | `POSTGRES_BIND` | Địa chỉ nhận kết nối | IP nội bộ của máy chủ, ví dụ `192.168.1.10` |
 | `POSTGRES_PORT` | Cổng | `5433` |
-| `SEED_PASSWORD` | Mật khẩu ban đầu của ba tài khoản | Mật khẩu riêng, đổi ngay sau lần đăng nhập đầu |
+| `SEED_PASSWORD_RECEPTION`, `SEED_PASSWORD_CASHIER`, `SEED_PASSWORD_MANAGER` | Mật khẩu khởi tạo riêng cho từng tài khoản | Ba mật khẩu khác nhau, tối thiểu 8 ký tự |
 | `SEED_DEMO` | Nạp tiệc mẫu | `false` |
 
 Các biến `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL` chỉ dùng khi phát triển. Không gửi hoặc commit file `.env`.
@@ -109,7 +109,7 @@ Dịch vụ `db` phải ở trạng thái `healthy`, câu truy vấn trả về 
 1. Chạy bộ cài, chọn thư mục, hoàn tất.
 2. Bộ cài chưa có chữ ký số nên Windows SmartScreen có thể cảnh báo. Chỉ tiếp tục khi file lấy từ đúng kho của nhóm: chọn More info, rồi Run anyway.
 3. Mở ứng dụng. Lần đầu có màn hình kết nối: nhập IP máy chủ, cổng, tên CSDL, tài khoản và mật khẩu CSDL trong `.env`.
-4. Đăng nhập và đổi mật khẩu.
+4. Trước khi bàn giao, quản trị viên lần lượt đăng nhập từng tài khoản bằng mật khẩu khởi tạo tương ứng và đổi thành mật khẩu riêng; chỉ cung cấp mật khẩu của từng tài khoản cho người được phân quyền.
 
 ![Màn hình kết nối cơ sở dữ liệu ở lần mở đầu tiên](../images/01-ket-noi-csdl.png)
 

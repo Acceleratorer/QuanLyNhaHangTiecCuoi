@@ -81,9 +81,21 @@ const USERS = [
 ] as const
 
 /** Dữ liệu bắt buộc để ứng dụng hoạt động. */
-export async function seedBase(db: Db, password: string): Promise<void> {
+export type SeedPasswords = { tiepnhan: string; thanhtoan: string; quanly: string }
+
+export async function seedBase(db: Db, passwords: SeedPasswords): Promise<void> {
   if (await db.regulation.findUnique({ where: { id: 1 } })) return
-  const passwordHash = await hashPassword(password)
+  const values = Object.values(passwords)
+  if (values.some((password) => password.length < 8) || new Set(values).size !== values.length)
+    throw new Error('Mật khẩu khởi tạo phải khác nhau và có ít nhất 8 ký tự')
+  const users = await Promise.all(
+    USERS.map(async ([username, fullName, role]) => ({
+      username,
+      fullName,
+      role,
+      passwordHash: await hashPassword(passwords[username])
+    }))
+  )
   await db.$transaction(async (tx) => {
     await tx.hallType.createMany({ data: HALL_TYPES.map(([name, price]) => ({ name, minPricePerTable: price })) })
     const typeId = new Map((await tx.hallType.findMany()).map((type) => [type.name, type.id]))
@@ -99,7 +111,7 @@ export async function seedBase(db: Db, password: string): Promise<void> {
     await tx.dish.createMany({ data: DISHES })
     await tx.service.createMany({ data: SERVICES.map(([name, unitPrice]) => ({ name, unitPrice })) })
     await tx.user.createMany({
-      data: USERS.map(([username, fullName, role]) => ({ username, fullName, role, passwordHash }))
+      data: users
     })
     // Tạo sau cùng: dòng này đánh dấu CSDL đã sẵn sàng.
     await tx.regulation.create({ data: { id: 1, penaltyEnabled: true, penaltyRate: 1 } })

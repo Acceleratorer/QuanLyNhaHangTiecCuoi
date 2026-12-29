@@ -7,7 +7,7 @@ Người thử tự ghi Đạt hoặc Không đạt, tên và ngày. Nếu Khôn
 ## Chuẩn bị
 
 1. Chạy ứng dụng theo mục "Chạy thử trên máy phát triển" trong [README](../../README.md#chạy-thử-trên-máy-phát-triển).
-2. Tài khoản: `tiepnhan`, `thanhtoan`, `quanly`. Mật khẩu là `SEED_PASSWORD` trong file `.env`.
+2. Tài khoản: `tiepnhan`, `thanhtoan`, `quanly`. Mật khẩu tương ứng là `SEED_PASSWORD_RECEPTION`, `SEED_PASSWORD_CASHIER`, `SEED_PASSWORD_MANAGER` trong file `.env`.
 3. Đăng nhập lại sẽ mở trang đang xem trước đó, không nhất thiết là Trang chủ.
 4. Làm theo đúng thứ tự dưới đây. UAT-05 bước 1 đến 3 làm trước UAT-04, vì sau UAT-04 không còn tiệc trễ hạn nào để xem tiền phạt.
 

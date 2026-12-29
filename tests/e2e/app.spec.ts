@@ -24,7 +24,12 @@ const shot = (name: string) => page.screenshot({ path: `docs/images/${name}.png`
 
 async function login(username: string): Promise<void> {
   await page.getByLabel('Tên đăng nhập').fill(username)
-  await page.getByLabel('Mật khẩu').fill(process.env.SEED_PASSWORD!)
+  const passwords: Record<string, string | undefined> = {
+    tiepnhan: process.env.SEED_PASSWORD_RECEPTION,
+    thanhtoan: process.env.SEED_PASSWORD_CASHIER,
+    quanly: process.env.SEED_PASSWORD_MANAGER
+  }
+  await page.getByLabel('Mật khẩu').fill(passwords[username]!)
   await page.getByRole('button', { name: 'Đăng nhập' }).click()
   await expect(page.getByRole('heading', { name: 'Trang chủ' })).toBeVisible()
 }

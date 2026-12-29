@@ -101,7 +101,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-Tài khoản mẫu: `tiepnhan`, `thanhtoan`, `quanly`. Mật khẩu là giá trị `SEED_PASSWORD` trong `.env`.
+Tài khoản mẫu: `tiepnhan`, `thanhtoan`, `quanly`. Mỗi tài khoản có mật khẩu khởi tạo riêng trong `.env`: `SEED_PASSWORD_RECEPTION`, `SEED_PASSWORD_CASHIER`, `SEED_PASSWORD_MANAGER`. Trước khi bàn giao, quản trị viên đăng nhập từng tài khoản và đổi mật khẩu riêng, rồi cung cấp an toàn cho người dùng.
 
 Kiểm thử: `pnpm test` (cần CSDL đang chạy), `pnpm build` rồi `pnpm test:e2e`. Đóng gói: `pnpm dist`.
 

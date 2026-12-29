@@ -1,8 +1,9 @@
 // CR-01: đăng nhập, phân quyền và các kiểm thử bảo mật ở cửa dispatch.
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { seedBase } from '../../prisma/seed-data'
 import { hashPassword, verifyPassword } from '../../src/main/lib/password'
 import { routes } from '../../src/main/routes'
-import { bookingData, db, loggedIn, PASSWORD, reset, workstation, type Username } from './helpers'
+import { bookingData, db, loggedIn, PASSWORD, PASSWORDS, reset, workstation, type Username } from './helpers'
 
 beforeAll(reset)
 afterAll(() => db.$disconnect())
@@ -14,8 +15,33 @@ describe('Đăng nhập', () => {
     ['quanly', 'MANAGER']
   ])('TC-A-01 tài khoản %s vào đúng vai trò %s', async (username, role) => {
     const station = workstation()
-    expect(await station.ok('auth:login', { username, password: PASSWORD })).toMatchObject({ username, role })
+    expect(await station.ok('auth:login', { username, password: PASSWORDS[username as Username] })).toMatchObject({
+      username,
+      role
+    })
     expect(station.session.user?.role).toBe(role)
+  })
+
+  it('không chấp nhận mật khẩu khởi tạo trùng nhau hoặc quá ngắn', async () => {
+    await db.regulation.delete({ where: { id: 1 } })
+    try {
+      await expect(
+        seedBase(db, { tiepnhan: 'matkhauchung', thanhtoan: 'matkhauchung', quanly: 'matkhauquanly' })
+      ).rejects.toThrow(/khác nhau/)
+      await expect(
+        seedBase(db, { tiepnhan: 'ngan', thanhtoan: 'matkhauthanhtoan', quanly: 'matkhauquanly' })
+      ).rejects.toThrow(/8 ký tự/)
+    } finally {
+      await db.regulation.create({ data: { id: 1, penaltyEnabled: true, penaltyRate: 1 } })
+    }
+  })
+
+  it('mật khẩu khởi tạo của nhân viên không đăng nhập được tài khoản quản lý', async () => {
+    const result = await workstation().call('auth:login', { username: 'quanly', password: PASSWORDS.tiepnhan })
+    expect(result.ok).toBe(false)
+    expect((await workstation().call('auth:login', { username: 'quanly', password: PASSWORDS.quanly })).ok).toBe(true)
+    const users = await db.user.findMany()
+    expect(new Set(users.map((user) => user.passwordHash)).size).toBe(users.length)
   })
 
   it('TC-A-02 sai mật khẩu và sai tên cho cùng một thông báo', async () => {
@@ -29,7 +55,7 @@ describe('Đăng nhập', () => {
     const station = workstation()
     for (let attempt = 0; attempt < 5; attempt++)
       await station.call('auth:login', { username: 'thanhtoan', password: 'sai' })
-    const correct = { username: 'thanhtoan', password: PASSWORD }
+    const correct = { username: 'thanhtoan', password: PASSWORDS.thanhtoan }
     expect(await station.call('auth:login', correct)).toMatchObject({ ok: false, error: /1 phút/ })
 
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
