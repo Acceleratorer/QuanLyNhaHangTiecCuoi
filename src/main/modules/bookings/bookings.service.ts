@@ -23,7 +23,7 @@ export async function createBooking({ db, user, today }: Context, input: z.outpu
     db.dish.findMany({ where: { id: { in: dishIds }, isActive: true } }),
     db.service.findMany({ where: { id: { in: serviceIds }, isActive: true } })
   ])
-  if (!hall) throw new AppError('Sảnh không còn được sử dụng')
+  if (!hall || !hall.hallType.isActive) throw new AppError('Sảnh hoặc loại sảnh không còn được sử dụng')
   if (!shift) throw new AppError('Ca không còn được sử dụng')
   if (dishes.length !== dishIds.length) throw new AppError('Có món ăn không còn được phục vụ')
   if (services.length !== serviceIds.length) throw new AppError('Có dịch vụ không còn được cung cấp')

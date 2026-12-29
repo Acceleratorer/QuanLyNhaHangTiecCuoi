@@ -215,6 +215,19 @@ describe('F06 Thay đổi quy định', () => {
     expect(await db.hall.findMany({ where: { hallTypeId: typeA.id, isActive: true } })).toHaveLength(0)
   })
 
+  it('không đặt sảnh thuộc loại đã ngừng trong dữ liệu cũ', async () => {
+    const type = await db.hallType.findUniqueOrThrow({ where: { name: 'A' } })
+    const data = await bookingData()
+    try {
+      await db.hallType.update({ where: { id: type.id }, data: { isActive: false } })
+      expect(await reception.call('bookings:create', data)).toMatchObject({ ok: false, error: /loại sảnh/ })
+      const halls = await reception.ok('halls:availability', { eventDate: data.eventDate, shiftId: data.shiftId })
+      expect(halls.some((hall) => hall.id === data.hallId)).toBe(false)
+    } finally {
+      await db.hallType.update({ where: { id: type.id }, data: { isActive: true } })
+    }
+  })
+
   it('phiếu đã đặt giữ giờ ca cũ khi giờ ca được cập nhật', async () => {
     const bookingId = await newBooking()
     const original = await reception.ok('bookings:get', { id: bookingId })

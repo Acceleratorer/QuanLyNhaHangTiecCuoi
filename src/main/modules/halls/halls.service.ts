@@ -16,6 +16,7 @@ export async function listHalls({ db }: Context) {
   return halls.map(({ hallType, ...hall }) => ({
     ...hall,
     hallTypeName: hallType.name,
+    hallTypeActive: hallType.isActive,
     minPricePerTable: Number(hallType.minPricePerTable)
   }))
 }
@@ -52,5 +53,7 @@ export async function hallAvailability(ctx: Context, input: z.output<typeof avai
     select: { hallId: true }
   })
   const bookedIds = new Set(booked.map((booking) => booking.hallId))
-  return (await listHalls(ctx)).map((hall) => ({ ...hall, available: !bookedIds.has(hall.id) }))
+  return (await listHalls(ctx))
+    .filter((hall) => hall.hallTypeActive)
+    .map((hall) => ({ ...hall, available: !bookedIds.has(hall.id) }))
 }
