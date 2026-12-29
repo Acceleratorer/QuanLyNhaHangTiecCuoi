@@ -38,8 +38,8 @@ jobs:
       E2E_DATABASE_URL: postgresql://wedding:ci-only@127.0.0.1:5433/wedding_e2e
       SEED_PASSWORD: ci-only-password
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: corepack enable
@@ -55,7 +55,7 @@ jobs:
           xvfb-run --auto-servernum pnpm test:e2e
       - name: Lưu báo cáo và ảnh chụp
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bao-cao-kiem-thu
           path: |
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: cp .env.example .env
       - name: Cài đặt theo tài liệu triển khai
         run: docker compose --profile setup up --build --exit-code-from migrate migrate
@@ -89,14 +89,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bo-cai-windows
           path: dist/*.exe
@@ -110,7 +110,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: bo-cai-windows
       - run: gh release create "$GITHUB_REF_NAME" *.exe --repo "$GITHUB_REPOSITORY" --generate-notes
