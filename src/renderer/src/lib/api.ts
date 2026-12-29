@@ -23,21 +23,23 @@ export const messageOf = (error: unknown): string => (error instanceof Error ? e
 export function useQuery<C extends Channel>(channel: C, input: Input<C> | null) {
   const key = input === undefined ? '' : JSON.stringify(input)
   const [version, setVersion] = useState(0)
-  const [state, setState] = useState<{ data?: Output<C>; error?: string }>({})
+  const [state, setState] = useState<{ channel: C; key: string; version: number; data?: Output<C>; error?: string }>()
 
   useEffect(() => {
     if (key === 'null') return
     let alive = true
     call(channel, (key ? JSON.parse(key) : undefined) as Input<C>)
-      .then((data) => alive && setState({ data }))
-      .catch((error: unknown) => alive && setState({ error: messageOf(error) }))
+      .then((data) => alive && setState({ channel, key, version, data }))
+      .catch((error: unknown) => alive && setState({ channel, key, version, error: messageOf(error) }))
     return () => {
       alive = false
     }
   }, [channel, key, version])
 
   const reload = useCallback(() => setVersion((value) => value + 1), [])
-  return { ...state, reload }
+  const current =
+    key !== 'null' && state?.channel === channel && state.key === key && state.version === version ? state : undefined
+  return { data: current?.data, error: current?.error, reload }
 }
 
 /** Chạy một thao tác ghi: khóa nút khi đang chạy và giữ thông báo lỗi. */
