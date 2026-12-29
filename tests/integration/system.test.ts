@@ -1,7 +1,7 @@
 // Kiểm thử hệ thống: hiệu năng, tải đồng thời và phục hồi khi mất kết nối.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createDb } from '../../src/main/lib/db'
-import { bookingData, db, loggedIn, PASSWORD, reset, workstation } from './helpers'
+import { bookingData, db, loggedIn, PASSWORD, reset, TODAY, workstation } from './helpers'
 
 const BOOKINGS = 10_000
 
@@ -55,22 +55,29 @@ describe('Hiệu năng với 10.000 tiệc', () => {
 
 describe('Tải đồng thời', () => {
   it('TC-P-03 10 máy trạm gửi 500 yêu cầu trộn, không lỗi hệ thống', async () => {
-    const stations = await Promise.all(Array.from({ length: 10 }, () => loggedIn('quanly')))
+    // Mỗi máy trạm có nhóm kết nối riêng như khi chạy thật.
+    const pools = Array.from({ length: 10 }, () => createDb(process.env.TEST_DATABASE_URL!))
+    const stations = await Promise.all(pools.map((pool) => loggedIn('quanly', TODAY, pool)))
     const template = await bookingData()
     const start = performance.now()
     const results = await Promise.all(
-      stations.flatMap((station, index) =>
-        Array.from({ length: 50 }, async (_, step) => {
-          if (step % 5 === 0) {
-            const day = String((step / 5) * 2 + 1).padStart(2, '0')
-            const data = { ...template, eventDate: `2028-0${(index % 9) + 1}-${day}` }
-            return station.call('bookings:create', data)
-          }
-          return station.call('bookings:search', { keyword: `dâu ${index * step}` })
-        })
-      )
-    )
+      stations.map(async (station, index) => {
+        const answers: { ok: boolean }[] = []
+        // 10 lượt, mỗi lượt gửi cùng lúc 1 phiếu đặt và 4 lần tra cứu, bằng số kết nối của một máy.
+        for (let round = 0; round < 10; round++) {
+          const day = String(round * 2 + 1).padStart(2, '0')
+          const booking = { ...template, eventDate: `2028-0${(index % 9) + 1}-${day}` }
+          const searches = [1, 2, 3, 4].map((n) =>
+            station.call('bookings:search', { keyword: `dâu ${index * (round * 5 + n)}` })
+          )
+          answers.push(...(await Promise.all([station.call('bookings:create', booking), ...searches])))
+        }
+        return answers
+      })
+    ).then((answers) => answers.flat())
     console.info(`[đo] 500 yêu cầu trong ${(performance.now() - start).toFixed(0)} ms`)
+    await Promise.all(pools.map((pool) => pool.$disconnect()))
+    expect(results).toHaveLength(500)
     expect(stations.flatMap((station) => station.errors)).toEqual([])
     // Máy 1 và máy 10 đặt cùng 10 suất nên đúng 10 yêu cầu bị từ chối vì trùng.
     expect(results.filter((result) => !result.ok)).toHaveLength(10)

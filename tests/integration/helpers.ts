@@ -52,8 +52,8 @@ export function workstation(today = TODAY, database = db) {
   }
 }
 
-export async function loggedIn(username: Username, today = TODAY) {
-  const station = workstation(today)
+export async function loggedIn(username: Username, today = TODAY, database = db) {
+  const station = workstation(today, database)
   await station.ok('auth:login', { username, password: PASSWORD })
   return station
 }
