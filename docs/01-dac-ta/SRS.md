@@ -183,7 +183,7 @@ tổng tiền bàn    = số lượng bàn x đơn giá bàn
 tổng dịch vụ     = tổng (số lượng x đơn giá lúc đặt)
 tổng hóa đơn     = tổng tiền bàn + tổng dịch vụ
 số ngày trễ      = max(0, ngày thanh toán - ngày tiệc)
-tiền phạt        = làm tròn((tổng hóa đơn - tiền cọc) x tỷ lệ phạt % x số ngày trễ), bằng 0 nếu tắt phạt
+tiền phạt        = làm tròn(tổng hóa đơn x tỷ lệ phạt % x số ngày trễ), bằng 0 nếu tắt phạt
 còn lại          = tổng hóa đơn - tiền cọc + tiền phạt
 ```
 
@@ -242,7 +242,7 @@ Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã 
 | C01 | Mã, trùng tên, xóa sảnh | Mã tăng tự động, hiển thị dạng PDT00001 và HD00001. Tên sảnh không trùng. Sảnh đã có tiệc thì ngừng sử dụng, chưa có thì xóa hẳn |
 | C02 | Đổi, sửa, hủy phiếu đã lưu | Ngoài phạm vi, phiếu đã lưu chỉ đọc |
 | C03 | Cọc, bàn dự trữ, sức chứa | Cọc từ 0 đến tổng dự kiến. Bàn đặt cộng bàn dự trữ không vượt sức chứa. Bàn dự trữ không tính tiền |
-| C04 | Cách tính phạt | (Tổng hóa đơn trừ cọc) x tỷ lệ x số ngày dương lịch trễ, không cộng dồn, làm tròn đến đồng |
+| C04 | Cách tính phạt | Tổng hóa đơn x tỷ lệ x số ngày dương lịch trễ, không cộng dồn, làm tròn đến đồng. Theo trigger `TinhPhatTraTre` trong `Database_ERD.sql` |
 | C05 | Tiền món ăn | Đơn giá bàn bằng tổng giá các món đã chọn cho một bàn, phải đạt mức tối thiểu của loại sảnh |
 | C06 | Ghi nhận doanh thu | Theo ngày thanh toán, chỉ tính tiệc đã có hóa đơn, không gồm tiền phạt |
 | C07 | Tỉ lệ khi doanh thu bằng 0 | Bằng 0 |

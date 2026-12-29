@@ -76,10 +76,10 @@ describe('Tính hóa đơn (QĐ4)', () => {
     })
   })
 
-  it('TC-U-07 trễ 3 ngày, 1%/ngày: phạt tính trên số tiền còn phải trả', () => {
+  it('TC-U-07 trễ 3 ngày, 1%/ngày: phạt tính trên tổng hóa đơn', () => {
     const result = calculateInvoice({ ...base, paidAt: '2026-12-23' })
-    expect(result.penalty).toBe(300_000)
-    expect(result.remainingAmount).toBe(10_300_000)
+    expect(result.penalty).toBe(330_000)
+    expect(result.remainingAmount).toBe(10_330_000)
     expect(result.total).toBe(11_000_000)
   })
 
@@ -88,9 +88,9 @@ describe('Tính hóa đơn (QĐ4)', () => {
     expect(result).toMatchObject({ daysLate: 3, penalty: 0, remainingAmount: 10_000_000 })
   })
 
-  it('TC-U-09 đã cọc đủ: trễ cũng không phát sinh phạt', () => {
+  it('TC-U-09 đã cọc đủ: trả trễ vẫn chịu phạt trên tổng hóa đơn', () => {
     const result = calculateInvoice({ ...base, paidAt: '2026-12-23', depositAmount: 11_000_000 })
-    expect(result).toMatchObject({ penalty: 0, remainingAmount: 0 })
+    expect(result).toMatchObject({ penalty: 330_000, remainingAmount: 330_000 })
   })
 
   it('TC-U-10 tiền phạt làm tròn đến đồng', () => {

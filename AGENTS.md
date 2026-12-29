@@ -31,6 +31,7 @@ Làm việc qua feature branch và pull request vào `main`.
 - `docs/README.md`: mục lục tài liệu theo từng bước của quy trình.
 - `docs/01-dac-ta/SRS.md`: đặc tả v1.4, **nguồn chuẩn** về phạm vi và quy định. `SRS_Spec.pdf` là bản v1.3 đã nộp.
 - `docs/03-thiet-ke/`: kiến trúc (ADR), CSDL và bảng đối chiếu tên với `Database_ERD.pdf`.
+- `Database_ERD.sql`: script thiết kế CSDL theo ERD (tên tiếng Việt). Ứng dụng chạy bằng `prisma/migrations`; test TC-D giữ hai bên cùng quy tắc.
 - `docs/02-mo-hinh/`: sơ đồ UML dạng Mermaid, chuyển từ `system_modeling.pdf`.
 - `STACK.md`, `STRUCTURE.md`: công nghệ, thư mục, màn hình, kênh IPC.
 - Đổi hành vi thì sửa SRS, bảng truy vết `docs/truy-vet.md` và test trong cùng pull request.

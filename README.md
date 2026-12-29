@@ -74,7 +74,7 @@ Một luồng sử dụng tiêu biểu:
 | --- | --- |
 | Đặc tả yêu cầu | [`docs/01-dac-ta`](docs/01-dac-ta/SRS.md) (v1.4), bản đã nộp [`SRS_Spec.pdf`](SRS_Spec.pdf) (v1.3) |
 | Mô hình hóa | [`docs/02-mo-hinh`](docs/02-mo-hinh/mo-hinh-uml.md), bản đã nộp [`system_modeling.pdf`](system_modeling.pdf) |
-| Thiết kế | [Kiến trúc](docs/03-thiet-ke/kien-truc.md), [dữ liệu](docs/03-thiet-ke/du-lieu.md), bản đã nộp [`Database_ERD.pdf`](Database_ERD.pdf) |
+| Thiết kế | [Kiến trúc](docs/03-thiet-ke/kien-truc.md), [dữ liệu](docs/03-thiet-ke/du-lieu.md), bản đã nộp [`Database_ERD.pdf`](Database_ERD.pdf), [script SQL](Database_ERD.sql) |
 | Hiện thực | [Quy ước lập trình](docs/04-hien-thuc/coding-guideline.md), [nhật ký dùng AI](docs/04-hien-thuc/nhat-ky-ai.md) |
 | Kiểm thử | [Tài liệu kiểm thử](docs/05-kiem-thu/kiem-thu.md) |
 | Triển khai | [Tài liệu triển khai](docs/06-trien-khai/trien-khai.md) |

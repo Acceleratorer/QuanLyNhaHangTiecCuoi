@@ -32,8 +32,9 @@ Trước khi viết mã, AI đã đọc tài liệu của nhóm và của môn, 
 | Báo lỗi dù đã kết nối được khi máy không có kho khóa | TC-E-01 chạy trên Linux ở CI |
 | Gợi ý nằm trong nhãn ô nhập, trình đọc màn hình đọc sai tên ô | TC-E-03 |
 | Workflow CI dùng `checkout@v4`, không đọc được repo SHA-256 | Lần chạy CI đầu tiên |
+| Tự chọn cách tính phạt trên phần còn lại sau cọc, khác script CSDL của nhóm | Đối chiếu với `Database_ERD.sql`, TC-D-01 |
 
-Mã do AI sinh biên dịch được và nhìn hợp lý ở cả bảy trường hợp. Chỉ khi chạy với CSDL thật, giá trị biên và môi trường khác thì lỗi mới lộ ra.
+Mã do AI sinh biên dịch được và nhìn hợp lý ở cả tám trường hợp. Lỗi chỉ lộ ra khi chạy với CSDL thật, giá trị biên, môi trường khác, hoặc khi đối chiếu với tài liệu của nhóm.
 
 ## 4. Đánh giá
 

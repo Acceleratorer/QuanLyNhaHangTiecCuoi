@@ -44,13 +44,13 @@ describe('F04 Lập hóa đơn', () => {
     })
   })
 
-  it('TC-F04-02 trễ 3 ngày: phạt 1%/ngày trên số còn phải trả', async () => {
+  it('TC-F04-02 trễ 3 ngày: phạt 1%/ngày trên tổng hóa đơn', async () => {
     const bookingId = await newBooking()
     const { id } = await cashier.ok('invoices:create', { bookingId, paidAt: '2026-12-23' })
     expect(await cashier.ok('invoices:get', { id })).toMatchObject({
       daysLate: 3,
-      penalty: 300_000,
-      remainingAmount: 10_300_000
+      penalty: 330_000,
+      remainingAmount: 10_330_000
     })
   })
 
@@ -150,10 +150,10 @@ describe('F06 Thay đổi quy định', () => {
   it('TC-F06-02 đổi tỷ lệ phạt không làm thay đổi hóa đơn đã lập', async () => {
     const { id } = await cashier.ok('invoices:create', { bookingId: await newBooking(), paidAt: '2026-12-23' })
     await manager.ok('regulations:save', { penaltyEnabled: true, penaltyRate: 2.5 })
-    expect((await cashier.ok('invoices:get', { id })).penalty).toBe(300_000)
+    expect((await cashier.ok('invoices:get', { id })).penalty).toBe(330_000)
     const next = await newBooking('2026-12-21')
     expect(await cashier.ok('invoices:preview', { bookingId: next, paidAt: '2026-12-22' })).toMatchObject({
-      penalty: 250_000
+      penalty: 275_000
     })
   })
 

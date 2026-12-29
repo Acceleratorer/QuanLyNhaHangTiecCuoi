@@ -220,10 +220,7 @@ function PenaltyForm({ initial }: { initial: { penaltyEnabled: boolean; penaltyR
         />
         Áp dụng phạt khi thanh toán trễ
       </label>
-      <Field
-        label="Tỷ lệ phạt mỗi ngày (%)"
-        hint="Tính trên tổng hóa đơn trừ tiền cọc, áp dụng cho hóa đơn lập từ bây giờ"
-      >
+      <Field label="Tỷ lệ phạt mỗi ngày (%)" hint="Tính trên tổng hóa đơn, áp dụng cho hóa đơn lập từ bây giờ">
         <NumberInput
           required
           min={0}

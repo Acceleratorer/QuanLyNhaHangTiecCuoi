@@ -16,9 +16,9 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-U-04 | C05 | Giá bàn và tiền dịch vụ | Món 300.000 và 700.000; dịch vụ nhân số lượng | Giá bàn 1.000.000; đúng tổng dịch vụ | Đạt | Cao |
 | TC-U-05 | C03 | Sức chứa gồm bàn dự trữ | Sảnh 20 bàn: 17+2, 18+2, 18+3, 21+0 | Nhận, nhận, từ chối, từ chối | Đạt | Cao |
 | TC-U-06 | QĐ4 | Trả đúng hạn | Trả ngày 20/12 | Phạt 0, còn lại 10.000.000 | Đạt | Cao |
-| TC-U-07 | QĐ4, C04 | Trả trễ, bật phạt | Trả ngày 23/12 | Phạt 300.000, còn lại 10.300.000 | Đạt | Cao |
+| TC-U-07 | QĐ4, C04 | Trả trễ, bật phạt | Trả ngày 23/12 | Phạt 330.000, còn lại 10.330.000 | Đạt | Cao |
 | TC-U-08 | QĐ4, QĐ6 | Trả trễ, tắt phạt | Trả ngày 23/12, tắt phạt | Phạt 0, còn lại 10.000.000 | Đạt | Cao |
-| TC-U-09 | C04 | Đã cọc đủ | Cọc bằng tổng hóa đơn, trả trễ | Phạt 0, còn lại 0 | Đạt | TB |
+| TC-U-09 | C04 | Đã cọc đủ | Cọc bằng tổng hóa đơn, trả trễ | Phạt 330.000, còn lại 330.000 | Đạt | TB |
 | TC-U-10 | C04 | Làm tròn đến đồng | Phạt lẻ 10.000,49 và 10.000,50 | 10.000 và 10.001 | Đạt | TB |
 | TC-U-11 | F05 | Gộp doanh thu theo ngày | Nhiều hóa đơn, có ngày trùng | Sắp theo ngày, tổng và tỉ lệ đúng | Đạt | Cao |
 | TC-U-12 | C07 | Doanh thu bằng 0 | Tháng trống; hóa đơn 0 đồng | Tỉ lệ 0, không lỗi chia cho 0 | Đạt | TB |
@@ -91,7 +91,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | Mã | Yêu cầu | Mục tiêu | Dữ liệu và các bước | Kết quả mong đợi | Kết quả | Ưu tiên |
 | --- | --- | --- | --- | --- | --- | --- |
 | TC-F04-01 | BM4 | Đúng hạn | Trả ngày 20/12: xem trước rồi lưu | Hóa đơn lưu khớp bản xem trước, phạt 0 | Đạt | Cao |
-| TC-F04-02 | QĐ4 | Trễ 3 ngày | Trả ngày 23/12 | Phạt 300.000, còn lại 10.300.000 | Đạt | Cao |
+| TC-F04-02 | QĐ4 | Trễ 3 ngày | Trả ngày 23/12 | Phạt 330.000, còn lại 10.330.000 | Đạt | Cao |
 | TC-F04-03 | QĐ6 | Tắt phạt | Tắt phạt, trả ngày 23/12 | Phạt 0 | Đạt | Cao |
 | TC-F04-04 | QĐ4 | Giá lúc đặt | Đổi giá dịch vụ từ 500.000 thành 900.000 rồi lập hóa đơn | Tiền dịch vụ vẫn 1.000.000 | Đạt | Cao |
 | TC-F04-05 | F04 | Một tiệc một hóa đơn | Hai máy lưu cùng lúc, rồi lưu lần nữa | Chỉ một hóa đơn | Đạt | Cao |
@@ -121,7 +121,17 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-F06-05 | QĐ6 | Thêm lại món đã ngừng dùng | Xóa rồi thêm cùng tên | Món dùng lại được, không bị trùng dòng | Đạt | TB |
 | TC-F06-06 | QĐ6 | Ràng buộc trong CSDL | Ghi thẳng tỷ lệ phạt 101, sảnh 0 bàn | CSDL từ chối | Đạt | TB |
 
-## 9. Bảo mật
+## 9. Script thiết kế CSDL
+
+Điều kiện trước: chạy `Database_ERD.sql` trong một schema trống; có một sảnh loại A, 20 bàn.
+
+| Mã | Yêu cầu | Mục tiêu | Dữ liệu và các bước | Kết quả mong đợi | Kết quả | Ưu tiên |
+| --- | --- | --- | --- | --- | --- | --- |
+| TC-D-01 | QĐ4, C04 | Script và ứng dụng tính giống nhau | Hóa đơn 11.000.000, cọc 1.000.000, trễ 3 ngày | Cả hai: phạt 330.000, còn lại 10.330.000 | Đạt | Cao |
+| TC-D-02 | QĐ1, QĐ2 | Ràng buộc của script | 19+2 bàn; giá bàn 999.999; trùng sảnh, ngày, ca | Từ chối cả ba | Đạt | TB |
+| TC-D-03 | QĐ4 | Giá dịch vụ lúc đặt | Đổi giá thành 900.000 rồi ghi chi tiết hóa đơn | Đơn giá vẫn 500.000 | Đạt | TB |
+
+## 10. Bảo mật
 
 Điều kiện trước: gọi thẳng tầng xử lý nghiệp vụ, bỏ qua giao diện.
 
@@ -134,7 +144,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-S-05 | NFR-04 | Lưu mật khẩu | Đọc bảng tài khoản | Đã băm, mỗi tài khoản một salt | Đạt | Cao |
 | TC-S-06 | NFR-04 | Giao diện bị sửa | Gửi kèm giá và người lập | Bị bỏ qua | Đạt | Cao |
 
-## 10. Hiệu năng và phục hồi
+## 11. Hiệu năng và phục hồi
 
 Điều kiện trước: 10.000 tiệc, 5.000 hóa đơn.
 
@@ -147,7 +157,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-R-02 | NFR-08 | Không có máy chủ | Đăng nhập khi máy chủ tắt | Báo mất kết nối trong 6 giây | Đạt | TB |
 | TC-R-03 | NFR-07 | Lỗi giữa chừng | Tạo lỗi ở bước ghi dịch vụ | Không có phiếu nào được lưu | Đạt | Cao |
 
-## 11. Giao diện
+## 12. Giao diện
 
 Điều kiện trước: ứng dụng đã build; CSDL có dữ liệu mẫu.
 

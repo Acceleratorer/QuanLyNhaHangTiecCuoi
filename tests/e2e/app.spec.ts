@@ -154,7 +154,7 @@ test('TC-E-04 thu ngân tra cứu, lập hóa đơn trễ hạn và lưu PDF', a
   await expect(page.getByText('Tiền phạt (trễ 4 ngày)')).toBeVisible()
   const money = async (id: string) => Number((await page.getByTestId(id).innerText()).replace(/\D/g, ''))
   const total = await money('total')
-  expect(await money('penalty')).toBe(Math.round((total - 10_000_000) * 0.04))
+  expect(await money('penalty')).toBe(Math.round(total * 0.04))
   expect(await money('remaining')).toBe(total - 10_000_000 + (await money('penalty')))
   await page.getByRole('button', { name: 'Lưu hóa đơn' }).click()
   await expect(page.getByRole('status')).toHaveText('Đã lập hóa đơn')

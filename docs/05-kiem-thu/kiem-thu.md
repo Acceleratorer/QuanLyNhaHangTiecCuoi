@@ -15,7 +15,7 @@ Không kiểm thử: đổi hoặc hủy tiệc, quản lý tài khoản, cổng
 | Mức | Đối tượng | Cách làm | Mã test case |
 | --- | --- | --- | --- |
 | Đơn vị | Hàm tính tiền, ngày trễ, báo cáo; schema đầu vào | Vitest, không cần CSDL | TC-U |
-| Tích hợp | Kênh IPC, phân quyền, nghiệp vụ, PostgreSQL thật | Vitest gọi đúng cửa `dispatch.ts` mà ứng dụng dùng | TC-A, TC-F |
+| Tích hợp | Kênh IPC, phân quyền, nghiệp vụ, PostgreSQL thật | Vitest gọi đúng cửa `dispatch.ts` mà ứng dụng dùng | TC-A, TC-F, TC-D |
 | Hệ thống | Hiệu năng, tải đồng thời, phục hồi, bảo mật; toàn bộ ứng dụng qua giao diện | Vitest với 10.000 tiệc; Playwright điều khiển bản build Electron | TC-P, TC-R, TC-S, TC-E |
 | Chấp nhận | Người dùng thực hiện công việc hằng ngày | Làm tay theo kịch bản ở mục 6.3 | UAT |
 
@@ -57,7 +57,7 @@ Dữ liệu kiểm thử nằm trong CSDL riêng (`wedding_test`, `wedding_e2e`)
 
 ## 2. Thiết kế test case
 
-Danh sách đầy đủ nằm ở [test-cases.md](test-cases.md), gồm 79 test case. Chương này trình bày cách chọn chúng.
+Danh sách đầy đủ nằm ở [test-cases.md](test-cases.md), gồm 82 test case. Chương này trình bày cách chọn chúng.
 
 ### 2.1. Phân lớp tương đương
 
@@ -86,25 +86,22 @@ Ví dụ với phiếu đặt tiệc (BM2):
 
 ### 2.3. Đồ thị nhân quả và bảng quyết định cho tiền phạt
 
-Nguyên nhân: C1 là thanh toán sau ngày tiệc, C2 là quy định phạt đang bật, C3 là tiền cọc chưa đủ tổng hóa đơn. Hệ quả: E1 là có tiền phạt, E2 là tiền phạt bằng 0.
+Nguyên nhân: C1 là thanh toán sau ngày tiệc, C2 là quy định phạt đang bật. Hệ quả: E1 là có tiền phạt, E2 là tiền phạt bằng 0. Tiền cọc không phải nguyên nhân, vì phạt tính trên tổng hóa đơn; TC-U-09 kiểm tra riêng điều này.
 
 ```mermaid
 flowchart LR
     C1((C1: trễ hạn)) --> A{VÀ}
     C2((C2: bật phạt)) --> A
-    C3((C3: chưa trả đủ)) --> A
     A --> E1((E1: có tiền phạt))
     A -->|phủ định| E2((E2: phạt bằng 0))
 ```
 
-| Luật | C1 | C2 | C3 | Hệ quả | Test case |
-| --- | --- | --- | --- | --- | --- |
-| R1 | Có | Có | Có | E1 | TC-U-07, TC-F04-02 |
-| R2 | Không | Có | Có | E2 | TC-U-06, TC-F04-01 |
-| R3 | Có | Không | Có | E2 | TC-U-08, TC-F04-03 |
-| R4 | Có | Có | Không | E2 | TC-U-09 |
-
-Các tổ hợp còn lại có từ hai điều kiện sai trở lên, kết quả vẫn là E2 theo cùng phép VÀ nên không lập thêm test case.
+| Luật | C1 | C2 | Hệ quả | Test case |
+| --- | --- | --- | --- | --- |
+| R1 | Có | Có | E1 | TC-U-07, TC-U-09, TC-F04-02 |
+| R2 | Không | Có | E2 | TC-U-06, TC-F04-01 |
+| R3 | Có | Không | E2 | TC-U-08, TC-F04-03 |
+| R4 | Không | Không | E2 | Không lập riêng, suy ra từ R2 và R3 |
 
 ### 2.4. Kiểm thử hộp trắng cho hàm lập phiếu đặt tiệc
 
@@ -150,10 +147,10 @@ Khi đối chiếu bảng này với bộ test ban đầu, đường P5 chưa c�
 | Thư mục | Nội dung | Số lượt kiểm tra |
 | --- | --- | --- |
 | `tests/unit` | Quy tắc tính toán, schema | 51 |
-| `tests/integration` | Đăng nhập, phân quyền, F01 đến F06, bảo mật, hiệu năng, phục hồi | 72 |
+| `tests/integration` | Đăng nhập, phân quyền, F01 đến F06, bảo mật, hiệu năng, phục hồi, đối chiếu script CSDL | 75 |
 | `tests/e2e` | Ứng dụng Electron qua giao diện | 6 |
 
-Một test case có nhiều bộ dữ liệu được tính là nhiều lượt kiểm tra, nên 79 test case tương ứng 129 lượt.
+Một test case có nhiều bộ dữ liệu được tính là nhiều lượt kiểm tra, nên 82 test case tương ứng 132 lượt.
 
 ### 3.2. Cách chạy lại
 
@@ -184,9 +181,9 @@ Mỗi lần đẩy mã, GitHub Actions chạy ba job:
 | Nhóm | Test case | Lượt kiểm tra | Đạt | Không đạt |
 | --- | --- | --- | --- | --- |
 | Đơn vị (TC-U) | 20 | 51 | 51 | 0 |
-| Tích hợp và hệ thống (TC-A, F, S, P, R) | 53 | 72 | 72 | 0 |
+| Tích hợp và hệ thống (TC-A, F, D, S, P, R) | 56 | 75 | 75 | 0 |
 | Giao diện (TC-E) | 6 | 6 | 6 | 0 |
-| **Tổng** | **79** | **129** | **129** | **0** |
+| **Tổng** | **82** | **132** | **132** | **0** |
 
 Đây là kết quả của lần chạy cuối, sau khi đã sửa các lỗi ở chương 5. Lần chạy đầu tiên của từng nhóm không đạt hoàn toàn: đơn vị 50/51, tích hợp 64/72 (2 không đạt, 6 bị bỏ qua), giao diện 5/6.
 
@@ -254,13 +251,15 @@ Các ảnh dưới đây do test E2E tự chụp khi chạy trên bản build.
 | BUG-04 | Trung bình | Mất kết nối CSDL nhưng báo "lỗi hệ thống" | Thiếu mã lỗi ngắt kết nối của PostgreSQL | Nhận diện thêm mã lỗi, báo mất kết nối | TC-R-01 |
 | BUG-05 | Thấp | Trình đọc màn hình đọc cả câu gợi ý vào tên ô nhập | Gợi ý đặt bên trong nhãn | Tách gợi ý khỏi nhãn | TC-E-03 |
 | BUG-06 | Trung bình | Kết nối được CSDL nhưng vẫn kẹt ở màn hình kết nối | Máy không có kho khóa nên bước lưu kết nối gây lỗi | Tiếp tục làm việc, không lưu mật khẩu dạng rõ | TC-E-01 trên CI |
+| BUG-07 | Cao | Tiền phạt của ứng dụng thấp hơn script thiết kế CSDL: 300.000 so với 330.000 đồng | SRS để ngỏ cơ sở tính phạt (C04); ứng dụng trừ cọc trước khi tính, script tính trên tổng hóa đơn | Tính trên tổng hóa đơn theo script, ghi rõ trong SRS | TC-D-01 |
 
-Cả sáu lỗi đã sửa và có test giữ lại để chống tái phát.
+Cả bảy lỗi đã sửa và có test giữ lại để chống tái phát.
 
 ### 5.2. Phân tích
 
-- Ba trong sáu lỗi (BUG-01, 02, 03) nằm ở dữ liệu biên hoặc trạng thái ít gặp. Dùng thử theo luồng chính sẽ không thấy.
+- Ba trong bảy lỗi (BUG-01, 02, 03) nằm ở dữ liệu biên hoặc trạng thái ít gặp. Dùng thử theo luồng chính sẽ không thấy.
 - BUG-04 và BUG-06 chỉ lộ ra khi môi trường khác bình thường. Vì vậy test phục hồi và CI trên hệ điều hành khác vẫn có ích dù sản phẩm chỉ chạy trên Windows.
+- BUG-07 không phải lỗi lập trình mà là hai tài liệu hiểu khác nhau một yêu cầu còn để ngỏ. TC-D-01 giữ cho script CSDL và ứng dụng luôn tính giống nhau.
 - Lỗi của chính mã kiểm thử cũng xuất hiện: sai tên cột, hai phiên đăng nhập tạo dữ liệu chồng nhau, thiếu bước mở lại ứng dụng ở TC-E-01. Các lỗi này đã sửa và không tính vào bảng trên.
 
 ## 6. Đánh giá
@@ -278,11 +277,11 @@ Ví dụ kiểm chứng bằng tay: phiếu 10 bàn, giá bàn 1.000.000 đồng
 
 ```text
 tổng hóa đơn = 10 x 1.000.000 + 2 x 500.000 = 11.000.000
-tiền phạt    = (11.000.000 - 1.000.000) x 1% x 3 = 300.000
-còn lại      = 11.000.000 - 1.000.000 + 300.000 = 10.300.000
+tiền phạt    = 11.000.000 x 1% x 3 = 330.000
+còn lại      = 11.000.000 - 1.000.000 + 330.000 = 10.330.000
 ```
 
-Kết quả này trùng với TC-U-07 và TC-F04-02. Nhật ký dùng AI đầy đủ: [nhat-ky-ai.md](../04-hien-thuc/nhat-ky-ai.md).
+Kết quả này trùng với TC-U-07, TC-F04-02 và với trigger trong script CSDL (TC-D-01). Nhật ký dùng AI đầy đủ: [nhat-ky-ai.md](../04-hien-thuc/nhat-ky-ai.md).
 
 ### 6.2. Chất lượng sản phẩm
 

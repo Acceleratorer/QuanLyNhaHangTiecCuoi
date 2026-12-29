@@ -49,14 +49,13 @@ export interface InvoiceAmounts {
   remainingAmount: number
 }
 
-/** Tính BM4. Phạt = (tổng hóa đơn - cọc) x tỷ lệ x số ngày trễ, không cộng dồn, làm tròn đến đồng. */
+/** Tính BM4. Phạt = tổng hóa đơn x tỷ lệ x số ngày trễ như trigger trong Database_ERD.sql, làm tròn đến đồng. */
 export function calculateInvoice(input: InvoiceInput): InvoiceAmounts {
   const tableTotal = input.tableCount * input.tablePrice
   const serviceTotal = serviceTotalOf(input.services)
   const total = tableTotal + serviceTotal
   const late = daysLate(input.eventDate, input.paidAt)
-  const unpaid = Math.max(0, total - input.depositAmount)
-  const penalty = input.penaltyEnabled ? Math.round((unpaid * input.penaltyRate * late) / 100) : 0
+  const penalty = input.penaltyEnabled ? Math.round((total * input.penaltyRate * late) / 100) : 0
   return {
     tableTotal,
     serviceTotal,

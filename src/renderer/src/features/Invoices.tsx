@@ -117,7 +117,7 @@ export function InvoiceForm() {
         {preview.data && (
           <p className="muted">
             {preview.data.penaltyEnabled
-              ? `Đang áp dụng phạt ${preview.data.penaltyRate}%/ngày trên số tiền còn phải trả.`
+              ? `Đang áp dụng phạt ${preview.data.penaltyRate}%/ngày trên tổng hóa đơn.`
               : 'Quy định phạt trả trễ đang tắt.'}
           </p>
         )}

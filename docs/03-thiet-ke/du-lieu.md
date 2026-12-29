@@ -1,6 +1,6 @@
 # Thiết kế dữ liệu
 
-Nguồn: [`Database_ERD.pdf`](../../Database_ERD.pdf). Lược đồ đang chạy là [`prisma/schema.prisma`](../../prisma/schema.prisma) và [migration](../../prisma/migrations). Nếu tài liệu này và migration khác nhau thì migration đúng.
+Nguồn: [`Database_ERD.pdf`](../../Database_ERD.pdf) và script [`Database_ERD.sql`](../../Database_ERD.sql). Lược đồ đang chạy là [`prisma/schema.prisma`](../../prisma/schema.prisma) và [migration](../../prisma/migrations). Nếu tài liệu này và migration khác nhau thì migration đúng.
 
 ## 1. ERD đã nộp, viết lại dạng văn bản
 
@@ -90,6 +90,22 @@ erDiagram
 Tên bảng và cột dùng tiếng Anh theo quy ước trong `AGENTS.md`. Khóa chính là số tự tăng thay cho VARCHAR(20); mã hiển thị (PDT00001, HD00001) tạo từ khóa này.
 
 Ghi chú trong ERD nói `CTHD.DonGia` là giá lúc lập hóa đơn. Điều này trái với QĐ4. Hệ thống chép giá từ `booking_services.unit_price`, tức giá lúc đặt, đúng với đường "copy DonGia" vẽ trong chính sơ đồ.
+
+### 3.1. Script `Database_ERD.sql` và lược đồ đang chạy
+
+Script là thiết kế CSDL theo ERD, chạy độc lập được trên PostgreSQL. Ứng dụng dùng migration của Prisma, không dùng script này. Hai bên giữ cùng quy tắc và được đối chiếu bằng test TC-D-01 đến TC-D-03.
+
+| Nội dung | Script | Ứng dụng |
+| --- | --- | --- |
+| Tiền | `numeric(18,2)` | `BIGINT`, số nguyên đồng |
+| Tỷ lệ phạt | 0,01 nghĩa là 1% | 1 nghĩa là 1% |
+| Làm tròn tiền phạt | Hai chữ số thập phân | Đến đồng |
+| Sức chứa, giá bàn tối thiểu | Trigger `KiemTraDatTiec` | `bookings.service.ts` |
+| Tiền phạt | Trigger `TinhPhatTraTre` | `calculateInvoice` trong `rules.ts` |
+| Giá dịch vụ trên hóa đơn | Trigger `LayGiaDaDat` | Chép từ `booking_services` khi lập hóa đơn |
+| Tổng tiền | Cột tự tính (`GENERATED`) | Tính ở service, `CHECK` kiểm lại |
+| Tiền cọc không vượt tổng dự kiến, tên danh mục không trùng | Không có | Có |
+| Giờ của ca | Một mốc `time` | Khoảng giờ, ví dụ 10:00 - 14:00 |
 
 ## 4. Phụ thuộc hàm và dạng chuẩn
 

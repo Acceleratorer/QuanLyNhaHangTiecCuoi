@@ -16,7 +16,7 @@ flowchart LR
 | --- | --- | --- |
 | 1. Đặc tả | [SRS v1.4](01-dac-ta/SRS.md), [CR-01](01-dac-ta/CR-01.md) | [SRS_Spec.pdf](../SRS_Spec.pdf) (v1.3) |
 | 2. Mô hình hóa | [Mô hình UML](02-mo-hinh/mo-hinh-uml.md) | [system_modeling.pdf](../system_modeling.pdf) |
-| 3. Thiết kế | [Kiến trúc](03-thiet-ke/kien-truc.md), [dữ liệu](03-thiet-ke/du-lieu.md) | [Database_ERD.pdf](../Database_ERD.pdf) |
+| 3. Thiết kế | [Kiến trúc](03-thiet-ke/kien-truc.md), [dữ liệu](03-thiet-ke/du-lieu.md) | [Database_ERD.pdf](../Database_ERD.pdf), [script SQL](../Database_ERD.sql) |
 | 4. Hiện thực | [Quy ước lập trình](04-hien-thuc/coding-guideline.md), [nhật ký AI](04-hien-thuc/nhat-ky-ai.md) | |
 | 5. Kiểm thử | [Tài liệu kiểm thử](05-kiem-thu/kiem-thu.md), [test case](05-kiem-thu/test-cases.md) | [Kiểm thử](nop-bai/25521650_LeMinhNhutTan_KiemThu.pdf) |
 | 6. Triển khai | [Tài liệu triển khai](06-trien-khai/trien-khai.md) | [Triển khai](nop-bai/25521650_LeMinhNhutTan_TrienKhai.pdf) |
