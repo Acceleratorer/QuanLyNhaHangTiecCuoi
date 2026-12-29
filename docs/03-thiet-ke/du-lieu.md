@@ -78,7 +78,7 @@ erDiagram
 | MonAn | `dishes` | thêm `is_active` |
 | DichVu | `services` | thêm `is_active` |
 | QuyDinh | `regulations` | ràng buộc chỉ có một dòng |
-| TiecCuoi | `bookings` | thêm `booked_at`, `note`, `created_by` |
+| TiecCuoi | `bookings` | thêm `booked_at`, `note`, `created_by`, `hall_type_name` (loại sảnh lúc đặt) |
 | CTDatMonAn | `booking_dishes` | |
 | CTDatDichVu | `booking_services` | |
 | HoaDon | `invoices` | bỏ TenChuRe, TenCoDau vì đọc được qua `booking_id` và phiếu đã lưu là chỉ đọc |

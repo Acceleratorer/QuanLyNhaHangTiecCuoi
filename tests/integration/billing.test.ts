@@ -195,6 +195,26 @@ describe('F06 Thay đổi quy định', () => {
     })
   })
 
+  it('chặn ngừng loại còn sảnh dùng và giữ loại trên phiếu cũ sau khi chuyển sảnh', async () => {
+    await manager.ok('hallTypes:save', { name: 'Loại thử', minPricePerTable: 1_000_000 })
+    const typeA = await db.hallType.findUniqueOrThrow({ where: { name: 'Loại thử' } })
+    const typeB = await db.hallType.findUniqueOrThrow({ where: { name: 'B' } })
+    await reception.ok('halls:save', { name: 'Sảnh thử', hallTypeId: typeA.id, maxTables: 20 })
+    const hall = await db.hall.findUniqueOrThrow({ where: { name: 'Sảnh thử' } })
+    const bookingId = (await reception.ok('bookings:create', await bookingData({ hallId: hall.id }))).id
+    expect(await manager.call('hallTypes:remove', { id: typeA.id })).toMatchObject({ ok: false, error: /chuyển/ })
+    await reception.ok('halls:save', {
+      id: hall.id,
+      name: hall.name,
+      hallTypeId: typeB.id,
+      maxTables: hall.maxTables,
+      note: hall.note
+    })
+    await manager.ok('hallTypes:remove', { id: typeA.id })
+    expect((await reception.ok('bookings:get', { id: bookingId })).hallTypeName).toBe('Loại thử')
+    expect(await db.hall.findMany({ where: { hallTypeId: typeA.id, isActive: true } })).toHaveLength(0)
+  })
+
   it('TC-F06-03 thêm ca, món ăn, dịch vụ, loại sảnh rồi xóa khi chưa dùng', async () => {
     await manager.ok('shifts:save', { name: 'Sáng', time: '07:00 - 10:00' })
     await manager.ok('dishes:save', { name: 'Món mới', unitPrice: 50_000 })

@@ -145,7 +145,7 @@ const DEMO_EVENTS = [
 export async function seedDemo(db: Db): Promise<void> {
   if ((await db.booking.count()) > 0) return
   const [halls, shifts, dishes, services, creator] = await Promise.all([
-    db.hall.findMany({ orderBy: { id: 'asc' } }),
+    db.hall.findMany({ orderBy: { id: 'asc' }, include: { hallType: true } }),
     db.shift.findMany({ orderBy: { id: 'asc' } }),
     db.dish.findMany({ orderBy: { id: 'asc' } }),
     db.service.findMany({ orderBy: { id: 'asc' } }),
@@ -175,6 +175,7 @@ export async function seedDemo(db: Db): Promise<void> {
         eventDate: toDate(eventDate),
         bookedAt: toDate(dayFromToday(offset - 45)),
         hallId: hall.id,
+        hallTypeName: hall.hallType.name,
         shiftId: shifts[index % shifts.length]!.id,
         createdById: creator.id,
         tableCount,

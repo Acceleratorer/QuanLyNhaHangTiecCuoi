@@ -52,6 +52,7 @@ export async function createBooking({ db, user, today }: Context, input: z.outpu
     db.booking.create({
       data: {
         ...fields,
+        hallTypeName: hall.hallType.name,
         eventDate: toDate(eventDate),
         bookedAt: toDate(today),
         createdById: user.id,
@@ -123,7 +124,7 @@ export async function getBooking({ db }: Pick<Context, 'db'>, id: number) {
     shiftName: row.shift.name,
     shiftTime: row.shift.time,
     hallName: row.hall.name,
-    hallTypeName: row.hall.hallType.name,
+    hallTypeName: row.hallTypeName,
     tableCount: row.tableCount,
     spareTables: row.spareTables,
     tablePrice: Number(row.tablePrice),

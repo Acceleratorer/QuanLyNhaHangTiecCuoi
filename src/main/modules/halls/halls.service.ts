@@ -22,15 +22,19 @@ export async function listHalls({ db }: Context) {
 
 /** Thêm sảnh khi không có id, ngược lại cập nhật. */
 export async function saveHall({ db }: Context, { id, ...data }: z.output<typeof hallInput>) {
-  const type = await db.hallType.findFirst({ where: { id: data.hallTypeId, isActive: true } })
-  if (!type) throw new AppError('Loại sảnh không còn được sử dụng')
   await rejectDuplicate(`Đã có sảnh tên "${data.name}"`, () =>
-    id
-      ? db.hall.update({ where: { id }, data })
-      : restoreOrCreate(
-          () => db.hall.updateMany({ where: { name: data.name, isActive: false }, data: { ...data, isActive: true } }),
-          () => db.hall.create({ data })
-        )
+    db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM hall_types WHERE id = ${data.hallTypeId} FOR UPDATE`
+      const type = await tx.hallType.findFirst({ where: { id: data.hallTypeId, isActive: true } })
+      if (!type) throw new AppError('Loại sảnh không còn được sử dụng')
+      return id
+        ? tx.hall.update({ where: { id }, data })
+        : restoreOrCreate(
+            () =>
+              tx.hall.updateMany({ where: { name: data.name, isActive: false }, data: { ...data, isActive: true } }),
+            () => tx.hall.create({ data })
+          )
+    })
   )
 }
 

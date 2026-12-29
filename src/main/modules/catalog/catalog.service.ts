@@ -1,7 +1,7 @@
 // F06: danh mục loại sảnh, ca, món ăn, dịch vụ. Thay đổi không ảnh hưởng phiếu đã lập vì phiếu giữ giá riêng.
 import type { z } from 'zod'
 import type { dishInput, hallTypeInput, serviceInput, shiftInput } from '../../../shared/schemas'
-import { dbErrorCode, rejectDuplicate } from '../../lib/errors'
+import { AppError, dbErrorCode, rejectDuplicate } from '../../lib/errors'
 import type { Context } from '../../lib/route'
 
 /** Xóa hẳn khi chưa phát sinh dữ liệu; đã được dùng thì chỉ ngừng sử dụng để giữ chứng từ cũ. */
@@ -46,10 +46,17 @@ export async function saveHallType({ db }: Context, { id, ...data }: z.output<ty
 }
 
 export const removeHallType = ({ db }: Context, id: number) =>
-  removeOrDeactivate(
-    () => db.hallType.delete({ where: { id } }),
-    () => db.hallType.update({ where: { id }, data: { isActive: false } })
-  )
+  db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM hall_types WHERE id = ${id} FOR UPDATE`
+    if (await tx.hall.count({ where: { hallTypeId: id, isActive: true } }))
+      throw new AppError('Hãy chuyển các sảnh đang sử dụng sang loại khác trước khi ngừng loại sảnh')
+    if (await tx.hall.count({ where: { hallTypeId: id } })) {
+      await tx.hallType.update({ where: { id }, data: { isActive: false } })
+      return { deactivated: true }
+    }
+    await tx.hallType.delete({ where: { id } })
+    return { deactivated: false }
+  })
 
 export const listShifts = ({ db }: Context) => db.shift.findMany({ where: { isActive: true }, orderBy: { id: 'asc' } })
 

@@ -81,6 +81,7 @@ model Service {
 model Booking {
   id            Int              @id @default(autoincrement())
   hallId        Int              @map("hall_id")
+  hallTypeName  String           @map("hall_type_name")
   shiftId       Int              @map("shift_id")
   createdById   Int              @map("created_by")
   bookedAt      DateTime         @map("booked_at") @db.Date
