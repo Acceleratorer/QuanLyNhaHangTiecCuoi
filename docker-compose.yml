@@ -1,0 +1,41 @@
+# PostgreSQL cho môi trường phát triển và máy chủ LAN.
+# Profile "setup" chạy migration và nạp dữ liệu ban đầu mà không cần cài Node.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      TZ: Asia/Ho_Chi_Minh
+      # So chữ C.UTF-8: tìm kiếm không phân biệt hoa thường đúng với tiếng Việt.
+      POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8
+    ports:
+      - '${POSTGRES_BIND:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    profiles: [setup]
+    build:
+      context: .
+      dockerfile: Dockerfile.migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      SEED_PASSWORD_RECEPTION: ${SEED_PASSWORD_RECEPTION}
+      SEED_PASSWORD_CASHIER: ${SEED_PASSWORD_CASHIER}
+      SEED_PASSWORD_MANAGER: ${SEED_PASSWORD_MANAGER}
+      SEED_DEMO: ${SEED_DEMO:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

@@ -1,0 +1,120 @@
+# CI: mọi thay đổi phải qua lint, typecheck, unit, integration, E2E, thử cài CSDL và đóng gói Windows.
+# CD: đẩy tag vX.Y.Z thì bộ cài được đưa lên GitHub Releases.
+name: CI/CD
+
+on:
+  push:
+    branches: [main, 'feature/**', 'hotfix/**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Kiểm thử
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          # CSDL tạm chỉ tồn tại trong job này.
+          POSTGRES_USER: wedding
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: wedding_test
+          POSTGRES_INITDB_ARGS: --locale-provider=builtin --builtin-locale=C.UTF-8
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U wedding -d wedding_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://wedding:ci-only@127.0.0.1:5433/wedding_test
+      E2E_DATABASE_URL: postgresql://wedding:ci-only@127.0.0.1:5433/wedding_e2e
+      SEED_PASSWORD_RECEPTION: ci-only-reception
+      SEED_PASSWORD_CASHIER: ci-only-cashier
+      SEED_PASSWORD_MANAGER: ci-only-manager
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm test:integration
+      - run: pnpm build
+      - name: E2E
+        run: |
+          PGPASSWORD=ci-only createdb -h 127.0.0.1 -p 5433 -U wedding wedding_e2e
+          xvfb-run --auto-servernum pnpm test:e2e
+      - name: Lưu báo cáo và ảnh chụp
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bao-cao-kiem-thu
+          path: |
+            playwright-report
+            test-results
+            docs/images
+
+  database:
+    name: Cài đặt, sao lưu và khôi phục CSDL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - name: Cài đặt theo tài liệu triển khai
+        run: docker compose --profile setup up --build --exit-code-from migrate migrate
+      - name: Sao lưu, xóa dữ liệu, khôi phục rồi đối chiếu
+        run: |
+          count() { docker compose exec -T db psql -U wedding -d wedding -tAc 'SELECT (SELECT count(*) FROM dishes), (SELECT count(*) FROM bookings), (SELECT sum(total) FROM invoices)'; }
+          before=$(count)
+          docker compose exec -T db pg_dump -U wedding -d wedding -Fc -f /backups/thu.dump
+          docker compose exec -T db psql -U wedding -d wedding -c 'TRUNCATE bookings, dishes CASCADE'
+          test "$(count)" != "$before"
+          docker compose exec -T db pg_restore -U wedding -d wedding --clean --if-exists --single-transaction /backups/thu.dump
+          after=$(count)
+          echo "Trước: $before | Sau khôi phục: $after"
+          test "$after" = "$before"
+
+  package:
+    name: Đóng gói Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bo-cai-windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Phát hành
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, database, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: bo-cai-windows
+      - run: gh release create "$GITHUB_REF_NAME" *.exe --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

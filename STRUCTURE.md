@@ -7,36 +7,36 @@ Electron + React + TypeScript. Thư mục nghiệp vụ được nhóm theo ch�
 ```text
 src/
 ├── main/
-│   ├── modules/          # auth, halls, bookings, menu, services, invoices, reports, regulations, users
-│   │   └── <module>/     # ipc handler, service, repository
-│   └── lib/              # prisma client, logger, xuất Excel/PDF
+│   ├── index.ts          # cửa sổ, IPC, xuất PDF/CSV
+│   ├── dispatch.ts       # kiểm tra phiên, quyền, dữ liệu rồi gọi service
+│   ├── routes.ts         # bảng kênh IPC: vai trò, schema, hàm xử lý
+│   ├── modules/          # auth, halls, catalog, bookings, invoices, reports, regulations
+│   └── lib/              # Prisma client, băm mật khẩu, lưu kết nối, lỗi
 ├── preload/              # API mà giao diện được phép gọi
-├── renderer/
-│   ├── app/              # route, layout, provider
-│   ├── features/         # mỗi module một thư mục
+├── renderer/src/
+│   ├── App.tsx           # menu theo vai trò, định tuyến
+│   ├── features/         # mỗi màn hình một file
 │   ├── components/       # UI dùng chung
-│   └── lib/              # định dạng VND, ngày
-└── shared/               # schema Zod, kiểu dữ liệu, tên kênh IPC
+│   └── lib/              # gọi API, định dạng VND và ngày
+└── shared/               # quy tắc tính toán, schema Zod, kiểu của cầu nối IPC
 prisma/                   # schema.prisma, migrations/, seed.ts
-tests/                    # Vitest + Playwright
+tests/                    # unit, integration (Vitest), e2e (Playwright)
+docs/                     # tài liệu theo từng bước của quy trình
 ```
 
 ## Màn hình
 
 | Màn hình | Nội dung | Vai trò |
 | --- | --- | --- |
-| Đăng nhập | đăng nhập bằng tài khoản nội bộ | tất cả |
-| Trang chủ | tiệc trong ngày, hóa đơn chưa thanh toán | tất cả |
-| Danh sách tiệc | tra cứu theo ngày, sảnh, cô dâu, chú rể | Lễ tân, Quản lý, Admin |
-| Nhận đặt tiệc | thông tin tiệc, sảnh, ca, số bàn, món ăn, dịch vụ, tiền cọc | Lễ tân, Quản lý |
-| Chi tiết tiệc | món ăn, dịch vụ, tiền cọc, hóa đơn | Lễ tân, Quản lý, Kế toán |
-| Lịch sảnh | sảnh còn trống hoặc đã đặt theo ngày và ca | tất cả |
-| Sảnh | quản lý loại sảnh và sảnh | Quản lý, Admin |
-| Món ăn và dịch vụ | quản lý danh mục | Quản lý, Admin |
-| Hóa đơn | lập hóa đơn, thanh toán, in | Kế toán, Quản lý |
-| Báo cáo | doanh số tháng, xuất Excel/PDF | Quản lý, Kế toán, Admin |
-| Quy định | cập nhật quy định (QĐ6) | Admin |
-| Tài khoản | quản lý tài khoản và vai trò | Admin |
+| Kết nối CSDL | nhập máy chủ lần đầu | mọi người |
+| Đăng nhập | tài khoản nội bộ | mọi người |
+| Trang chủ | tiệc hôm nay, tiệc chưa có hóa đơn, tình trạng sảnh theo ngày và ca | tất cả (sảnh: tiếp nhận, quản lý) |
+| Nhận đặt tiệc | BM2 | tiếp nhận, quản lý |
+| Tra cứu tiệc | BM3, chi tiết phiếu | tất cả |
+| Lập hóa đơn | BM4 | thanh toán, quản lý |
+| Danh sách sảnh | BM1 | tiếp nhận, quản lý |
+| Báo cáo tháng | BM5, xuất CSV và PDF | quản lý |
+| Thay đổi quy định | QĐ6 | quản lý |
 
 ## Hành vi chung
 
@@ -76,7 +76,7 @@ erDiagram
 | `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table |
 | `halls` | | **id**, hall_type_id, name, max_tables, note |
 | `shifts` | | **id**, name, time |
-| `bookings` | `TiecCuoi` | **id**, hall_id, shift_id, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
+| `bookings` | `TiecCuoi` | **id**, hall_id, hall_type_name, shift_id, shift_time, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
 | `dishes` | | **id**, name, unit_price, note, is_active |
 | `booking_dishes` | | **booking_id, dish_id**, unit_price, note |
 | `services` | | **id**, name, unit_price, is_active |
@@ -106,11 +106,6 @@ Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 - Bảng `customers` (sơ đồ lưu tên cô dâu, chú rể và điện thoại ngay trong `TiecCuoi`).
 - Phân công nhân viên cho tiệc, nhật ký thao tác (audit log).
 
-## Cần nhóm xác nhận
-
-- **(?)** Cách tính bàn dự trữ, và bàn dự trữ có tính vào `max_tables` không.
-- **(?)** Tiền phạt tính trên khoản nào (tổng hóa đơn hay khoản còn lại) và đếm số ngày trễ thế nào.
-
 ## Dữ liệu mẫu
 
 - Mỗi vai trò 1 tài khoản.
@@ -121,15 +116,14 @@ Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 
 # KÊNH IPC
 
-Giao diện gọi main process qua các kênh sau.
+Danh sách đầy đủ kèm vai trò và schema nằm ở `src/main/routes.ts`.
 
 | Nhóm | Kênh |
 | --- | --- |
-| Đăng nhập | `auth:login`, `auth:logout` |
-| Sảnh | `hallTypes:list/create/update`, `halls:list/create/update`, `halls:availability` |
-| Đặt tiệc | `bookings:list/get/create/update` |
-| Món ăn, dịch vụ | `dishes:list/create/update`, `services:list/create/update` |
-| Hóa đơn | `invoices:create/get/pay/exportPdf` |
-| Báo cáo | `reports:monthly`, `reports:export` |
-| Quy định | `regulations:get/update`, `shifts:list/update` |
-| Tài khoản | `users:list/create/update` |
+| Tài khoản | `auth:login`, `auth:me`, `auth:logout`, `auth:changePassword` |
+| Sảnh | `halls:list/save/remove/availability` |
+| Danh mục | `hallTypes`, `shifts`, `dishes`, `services`: mỗi nhóm có `list/save/remove` |
+| Đặt tiệc | `bookings:create/search/get` |
+| Hóa đơn | `invoices:preview/create/get` |
+| Báo cáo | `reports:monthly` |
+| Quy định | `regulations:get/save` |

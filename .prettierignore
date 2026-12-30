@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+out
+dist
+coverage
+src/main/generated
+prisma/migrations
+playwright-report
+test-results
+.pgdata
+*.md
+*.html
