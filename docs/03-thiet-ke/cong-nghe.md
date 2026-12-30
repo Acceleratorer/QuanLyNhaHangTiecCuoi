@@ -1,8 +1,10 @@
-# Tech Stack
+# Công nghệ sử dụng
+
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
 
 Đồ án: **Quản lý nhà hàng tiệc cưới**. Sản phẩm là **ứng dụng desktop**, không làm web và app Android.
 
-> Đã cập nhật theo phần hiện thực ngày 29/12/2026. Lý do từng lựa chọn: [`docs/03-thiet-ke/kien-truc.md`](docs/03-thiet-ke/kien-truc.md).
+Cập nhật ngày 29/12/2026. Xem [các quyết định kiến trúc](kien-truc.md#4-quyết-định-kiến-trúc) và [cấu trúc ứng dụng](cau-truc.md).
 
 ## Tổng quan
 
@@ -19,7 +21,7 @@
 
 - ReactJS + TypeScript, build bằng Vite (`electron-vite`)
 - Điều hướng: React Router
-- Dữ liệu từ main process: hook `useQuery`, `useAction` tự viết (`src/renderer/src/lib/api.ts`)
+- Dữ liệu từ main process: hook `useQuery`, `useAction` tự viết trong [`api.ts`](../../src/renderer/src/lib/api.ts)
 - UI: CSS thuần, một file `styles.css`
 - Form: ô nhập HTML gốc, kiểm tra bằng Zod ở main process
 - Ngôn ngữ giao diện: tiếng Việt

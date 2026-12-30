@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="#thành-viên-nhóm">Thành viên</a> · <a href="#chức-năng">Chức năng</a> · <a href="#trạng-thái-repository">Trạng thái</a> · <a href="SRS_Spec.pdf">SRS</a> · <a href="Database_ERD.pdf">ERD</a> · <a href="STRUCTURE.md">Kiến trúc</a>
+  <a href="#thành-viên-nhóm">Thành viên</a> · <a href="#chức-năng">Chức năng</a> · <a href="docs/README.md">Tài liệu</a> · <a href="docs/nop-bai/README.md">Bản đã nộp</a> · <a href="#chạy-thử-trên-máy-phát-triển">Chạy thử</a>
 </p>
 
 ## Thành viên nhóm
@@ -50,14 +50,14 @@ Một luồng sử dụng tiêu biểu:
 
 ## Chức năng
 
-| Mã | Chức năng | Biểu mẫu |
-| :---: | --- | :---: |
-| F01 | Tiếp nhận và quản lý sảnh | BM1 |
-| F02 | Nhận đặt tiệc cưới | BM2 |
-| F03 | Tra cứu tiệc cưới | BM3 |
-| F04 | Lập hóa đơn thanh toán | BM4 |
-| F05 | Lập báo cáo doanh số tháng | BM5 |
-| F06 | Thay đổi quy định | — |
+| Mã | Chức năng | Biểu mẫu | Ảnh giao diện |
+| :---: | --- | :---: | --- |
+| [F01](docs/01-dac-ta/SRS.md#f01-tiếp-nhận-và-quản-lý-sảnh) | Tiếp nhận và quản lý sảnh | BM1 | [Danh sách sảnh](docs/images/04-danh-sach-sanh.png) |
+| [F02](docs/01-dac-ta/SRS.md#f02-nhận-đặt-tiệc-cưới) | Nhận đặt tiệc cưới | BM2 | [Đặt tiệc](docs/images/05-nhan-dat-tiec.png) · [Chi tiết phiếu](docs/images/06-chi-tiet-phieu.png) |
+| [F03](docs/01-dac-ta/SRS.md#f03-tra-cứu-tiệc-cưới) | Tra cứu tiệc cưới | BM3 | [Tra cứu](docs/images/07-tra-cuu.png) |
+| [F04](docs/01-dac-ta/SRS.md#f04-lập-hóa-đơn-thanh-toán) | Lập hóa đơn thanh toán | BM4 | [Hóa đơn](docs/images/08-hoa-don.png) |
+| [F05](docs/01-dac-ta/SRS.md#f05-lập-báo-cáo-tháng) | Lập báo cáo doanh số tháng | BM5 | [Báo cáo](docs/images/10-bao-cao.png) |
+| [F06](docs/01-dac-ta/SRS.md#f06-thay-đổi-quy-định) | Thay đổi quy định | — | [Quy định](docs/images/09-quy-dinh.png) |
 
 ### Quy định chính
 
@@ -70,15 +70,11 @@ Một luồng sử dụng tiêu biểu:
 
 Đã hiện thực đủ F01-F06, có đăng nhập ba vai trò, kiểm thử tự động và bộ cài Windows.
 
-| Bước | Tài liệu |
-| --- | --- |
-| Đặc tả yêu cầu | [`docs/01-dac-ta`](docs/01-dac-ta/SRS.md) (v1.4), bản đã nộp [`SRS_Spec.pdf`](SRS_Spec.pdf) (v1.3) |
-| Mô hình hóa | [`docs/02-mo-hinh`](docs/02-mo-hinh/mo-hinh-uml.md), bản đã nộp [`system_modeling.pdf`](system_modeling.pdf) |
-| Thiết kế | [Kiến trúc](docs/03-thiet-ke/kien-truc.md), [dữ liệu](docs/03-thiet-ke/du-lieu.md), bản đã nộp [`Database_ERD.pdf`](Database_ERD.pdf), [script SQL](Database_ERD.sql) |
-| Hiện thực | [Quy ước lập trình](docs/04-hien-thuc/coding-guideline.md), [nhật ký dùng AI](docs/04-hien-thuc/nhat-ky-ai.md) |
-| Kiểm thử | [Tài liệu kiểm thử](docs/05-kiem-thu/kiem-thu.md) |
-| Triển khai | [Tài liệu triển khai](docs/06-trien-khai/trien-khai.md) |
-| Truy vết | [Yêu cầu, thiết kế, mã nguồn, test](docs/truy-vet.md) |
+## Tài liệu
+
+- [Mục lục theo 6 giai đoạn](docs/README.md) gồm đặc tả, mô hình hóa, thiết kế, hiện thực, kiểm thử và triển khai.
+- [Bảng truy vết F01–F06](docs/truy-vet.md) liên kết từng yêu cầu với màn hình, mã nguồn và test case.
+- [Bản đã nộp](docs/nop-bai/README.md) gồm đặc tả v1.3, mô hình UML, sơ đồ ERD và báo cáo kiểm thử, triển khai.
 
 ![Màn hình nhận đặt tiệc](docs/images/05-nhan-dat-tiec.png)
 
@@ -115,7 +111,7 @@ flowchart LR
     M --> X[Xuất CSV / PDF]
 ```
 
-Giao diện không truy cập trực tiếp cơ sở dữ liệu. Kiểm tra dữ liệu và quyền nằm ở main process.
+Giao diện không truy cập trực tiếp cơ sở dữ liệu. Main process kiểm tra dữ liệu và quyền. Xem [kiến trúc](docs/03-thiet-ke/kien-truc.md), [cấu trúc ứng dụng](docs/03-thiet-ke/cau-truc.md) và [thiết kế dữ liệu](docs/03-thiet-ke/du-lieu.md).
 
 ## Đóng góp
 

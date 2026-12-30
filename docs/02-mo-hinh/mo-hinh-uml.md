@@ -1,6 +1,8 @@
 # Mô hình hóa hệ thống (UML)
 
-Nguồn: [`system_modeling.pdf`](../../system_modeling.pdf). Năm sơ đồ được viết lại bằng Mermaid để xem trực tiếp trên GitHub và so sánh thay đổi bằng git. Bản PDF bị mất nhãn `<<include>>` và `<<use>>` trên đường nối; ở đây đã ghi lại.
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
+Nguồn: [`system_modeling.pdf`](../nop-bai/system_modeling.pdf). Năm sơ đồ được viết lại bằng Mermaid để xem trực tiếp trên GitHub và so sánh thay đổi bằng git. Bản PDF bị mất nhãn `<<include>>` và `<<use>>` trên đường nối; ở đây đã ghi lại.
 
 Mermaid không có ký hiệu use case và swimlane, nên use case dùng khung bo tròn và swimlane dùng `subgraph`.
 
