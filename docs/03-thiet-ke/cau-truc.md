@@ -43,7 +43,7 @@ docs/                     # tài liệu theo từng bước của quy trình
 ## Hành vi chung
 
 - Tiền hiển thị dạng `1.250.000 ₫` (VND, số nguyên).
-- Màn hình đặt tiệc chặn sảnh + ngày + ca đã có người đặt.
+- Màn hình đặt tiệc chặn cả ca trùng mã lẫn ca giao giờ trong cùng sảnh và ngày. Khi đơn giá thay đổi, nhân viên xem lại tổng dự kiến trước khi lưu.
 - Xóa dữ liệu phải có hộp thoại xác nhận.
 - Có bản in cho hóa đơn và phiếu đặt tiệc (A4).
 
@@ -78,11 +78,11 @@ erDiagram
 | `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table, is_active |
 | `halls` | `Sanh` | **id**, hall_type_id, name, max_tables, note, is_active |
 | `shifts` | `Ca` | **id**, name, time, is_active |
-| `bookings` | `TiecCuoi` | **id**, hall_id, hall_type_name, shift_id, shift_time, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
+| `bookings` | `TiecCuoi` | **id**, hall_id, hall_name, hall_type_name, shift_id, shift_name, shift_time, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
 | `dishes` | `MonAn` | **id**, name, unit_price, note, is_active |
-| `booking_dishes` | `CTDatMonAn` | **booking_id, dish_id**, unit_price, note |
+| `booking_dishes` | `CTDatMonAn` | **booking_id, dish_id**, dish_name, unit_price, note |
 | `services` | `DichVu` | **id**, name, unit_price, is_active |
-| `booking_services` | `CTDatDichVu` | **booking_id, service_id**, quantity, unit_price |
+| `booking_services` | `CTDatDichVu` | **booking_id, service_id**, service_name, quantity, unit_price |
 | `invoices` | `HoaDon` | **id**, booking_id (unique), paid_at, table_count, table_price, table_total, service_total, penalty, total, deposit_amount, remaining_amount |
 | `invoice_details` | `CTHD` | **invoice_id, service_id**, service_name, quantity, unit_price, amount |
 | `regulations` | `QuyDinh` | **id**, penalty_enabled, penalty_rate |
@@ -95,7 +95,7 @@ Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 ### Quy định và ràng buộc (theo SRS)
 
 - **QĐ1:** có 5 loại sảnh A, B, C, D, E. Giá bàn của tiệc không thấp hơn giá bàn tối thiểu của loại sảnh.
-- **QĐ2:** không đặt trùng sảnh + ngày + ca (unique trên `hall_id, shift_id, event_date`). Có 2 ca (Trưa, Tối), 100 món ăn và 20 dịch vụ.
+- **QĐ2:** kiểm tra cả mã ca và giờ trên phiếu cùng sảnh, cùng ngày. Có 2 ca (Trưa, Tối), 100 món ăn và 20 dịch vụ.
 - **QĐ4:** dịch vụ tính theo giá tại thời điểm đặt tiệc. Ngày thanh toán chuẩn là ngày tổ chức tiệc; nếu bật phạt, thanh toán trễ bị phạt 1% mỗi ngày.
 - **QĐ6:** cho phép cập nhật loại sảnh, giá bàn tối thiểu, ca, món ăn, dịch vụ và bật/tắt phạt.
 - Số bàn không vượt quá `max_tables` của sảnh.

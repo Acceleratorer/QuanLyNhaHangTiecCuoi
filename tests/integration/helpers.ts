@@ -59,23 +59,44 @@ export async function loggedIn(username: Username, today = TODAY, database = db)
   return station
 }
 
+type BookingChanges = Partial<Omit<Input<'bookings:create'>, 'dishes' | 'services'>> & {
+  dishes?: { dishId: number; note?: string }[]
+  services?: { serviceId: number; quantity: number }[]
+}
+
+function confirmed({ name, unitPrice }: { name: string; unitPrice: bigint }) {
+  return { name, unitPrice: Number(unitPrice) }
+}
+
 /** Phiếu hợp lệ: sảnh Hướng Dương (loại A, 20 bàn, tối thiểu 1.000.000 đồng/bàn), đơn giá bàn đúng 1.000.000. */
-export async function bookingData(change: Partial<Input<'bookings:create'>> = {}): Promise<Input<'bookings:create'>> {
-  const hall = await db.hall.findUniqueOrThrow({ where: { name: 'Hướng Dương' } })
-  const shift = await db.shift.findUniqueOrThrow({ where: { name: 'Trưa' } })
+export async function bookingData(change: BookingChanges = {}): Promise<Input<'bookings:create'>> {
+  const { dishes = [{ dishId: await dishId(1_000_000) }], services = [], ...fields } = change
+  const hall = await db.hall.findUnique({ where: fields.hallId ? { id: fields.hallId } : { name: 'Hướng Dương' } })
+  const shift = await db.shift.findUnique({ where: fields.shiftId ? { id: fields.shiftId } : { name: 'Trưa' } })
   return {
     groomName: 'Nguyễn Văn An',
     brideName: 'Trần Thị Bình',
     phone: '0901234567',
     eventDate: '2026-12-20',
-    shiftId: shift.id,
-    hallId: hall.id,
+    shiftId: fields.shiftId ?? shift!.id,
+    hallId: fields.hallId ?? hall!.id,
+    confirmedSlot: { hallName: hall?.name ?? '?', shiftName: shift?.name ?? '?', shiftTime: shift?.time ?? '?' },
     tableCount: 10,
     spareTables: 2,
     depositAmount: 1_000_000,
-    dishes: [{ dishId: await dishId(1_000_000) }],
-    services: [],
-    ...change
+    dishes: await Promise.all(
+      dishes.map(async (line) => ({
+        ...line,
+        confirmed: confirmed(await db.dish.findUniqueOrThrow({ where: { id: line.dishId } }))
+      }))
+    ),
+    services: await Promise.all(
+      services.map(async (line) => ({
+        ...line,
+        confirmed: confirmed(await db.service.findUniqueOrThrow({ where: { id: line.serviceId } }))
+      }))
+    ),
+    ...fields
   }
 }
 

@@ -126,11 +126,12 @@ Luồng chính:
 2. Nhập cô dâu, chú rể, điện thoại, ngày, ca, sảnh. Hệ thống kiểm tra trường bắt buộc và lịch sảnh.
 3. Nhập số bàn, bàn dự trữ, tiền cọc. Hệ thống kiểm tra số, cảnh báo nếu vượt sức chứa.
 4. Chọn món ăn, dịch vụ. Hệ thống hiển thị các dòng đã chọn.
-5. Lưu phiếu. Hệ thống kiểm tra lại xung đột lịch rồi lưu phiếu và chi tiết.
+5. Khi lưu, hệ thống kiểm tra lại lịch, tên sảnh, tên và giờ ca, tên và đơn giá từng món ăn, dịch vụ. Phiếu giữ các thông tin này tại thời điểm đặt.
 
 Luồng phụ:
 
-- Sảnh đã có tiệc cùng ngày, ca: không lưu, hướng dẫn chọn lại.
+- Cùng sảnh, cùng ngày, hệ thống báo bận nếu trùng mã ca hoặc giao với khoảng giờ đã lưu trên phiếu khác. Hai ca có thể nối tiếp nhau đúng giờ giao ca.
+- Nếu thông tin đã hiển thị thay đổi, hệ thống dừng lưu, tải lại danh mục và cập nhật tổng dự kiến. Nhân viên kiểm tra rồi bấm **Lưu phiếu** lần nữa. Món hoặc dịch vụ ngừng cung cấp cần được bỏ khỏi phiếu trước khi lưu.
 - Vượt sức chứa: yêu cầu giảm số bàn.
 - Đơn giá bàn (tổng giá các món đã chọn) thấp hơn mức tối thiểu của loại sảnh: từ chối, nêu mức được phép.
 - Tiền cọc vượt tổng dự kiến: từ chối.
@@ -197,7 +198,7 @@ còn lại          = tổng hóa đơn - tiền cọc + tiền phạt
 | Điều kiện sau | BM5 được hiển thị; chứng từ gốc không đổi |
 | Biểu mẫu BM5 | Tháng, Tổng doanh thu; bảng STT, Ngày, Số lượng tiệc cưới, Doanh thu, Tỉ lệ |
 
-Luồng chính: chọn tháng, năm; hệ thống kiểm tra kỳ, tổng hợp số tiệc và doanh thu theo ngày; hiển thị BM5.
+Mỗi lần bấm **Lập báo cáo**, hệ thống đọc lại hóa đơn và tổng hợp số tiệc, doanh thu theo ngày, kể cả khi giữ nguyên tháng và năm. Bản xuất CSV và PDF dùng kết quả vừa hiển thị.
 
 Luồng phụ: tháng, năm sai thì yêu cầu chọn lại; kỳ không có dữ liệu thì hiển thị số 0.
 
@@ -213,11 +214,11 @@ Doanh thu là tổng hóa đơn không gồm tiền phạt, ghi nhận theo ngà
 | Nhóm | Nội dung | Thao tác |
 | --- | --- | --- |
 | Loại sảnh (QĐ1) | Loại và giá bàn tối thiểu | Thêm, sửa, bớt |
-| Ca (QĐ2) | Danh mục ca | Cập nhật |
+| Ca (QĐ2) | Giờ bắt đầu và kết thúc trong ngày, dạng `HH:mm - HH:mm` | Khi thêm, sửa hoặc dùng lại ca, giờ kết thúc phải sau giờ bắt đầu và khoảng giờ không được giao với ca đang dùng khác |
 | Dịch vụ, món ăn (QĐ2) | Danh mục và đơn giá | Cập nhật |
 | Phạt trễ (QĐ4) | Sử dụng hoặc không sử dụng; tỷ lệ mỗi ngày | Bật, tắt, cập nhật |
 
-Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã dùng trong phiếu thì ngừng sử dụng thay vì xóa; hủy thì không áp dụng. Thay đổi không ảnh hưởng phiếu và hóa đơn đã lập. Không ngừng loại sảnh khi còn sảnh đang sử dụng thuộc loại đó; cần chuyển các sảnh sang loại khác trước. Phiếu cũ giữ loại sảnh tại thời điểm đặt. Khi đổi giờ ca, phiếu đã đặt giữ giờ ca tại thời điểm đặt.
+Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã dùng trong phiếu thì ngừng sử dụng thay vì xóa; hủy thì không áp dụng. Thay đổi không ảnh hưởng phiếu và hóa đơn đã lập. Không ngừng loại sảnh khi còn sảnh đang sử dụng thuộc loại đó; cần chuyển các sảnh sang loại khác trước. Phiếu cũ giữ tên và loại sảnh, tên và giờ ca, tên và đơn giá món ăn, dịch vụ. Hóa đơn lập sau khi đổi danh mục dùng thông tin đã lưu trên phiếu.
 
 ### 3.2. Yêu cầu phi chức năng
 

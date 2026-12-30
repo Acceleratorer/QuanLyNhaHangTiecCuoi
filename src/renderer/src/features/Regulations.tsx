@@ -154,7 +154,7 @@ function Shifts() {
   return (
     <CatalogTable
       noun="ca"
-      extraLabel="Giờ"
+      extraLabel="Giờ (HH:mm - HH:mm)"
       extraRequired
       rows={data?.map((row) => ({ id: row.id, name: row.name, extra: row.time }))}
       loadError={error}

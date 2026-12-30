@@ -234,3 +234,72 @@ test('TC-E-06 trang giao diện không có quyền Node và không mở được
   const denied = await page.evaluate(() => window.api.call('reports:monthly', { month: 12, year: 2026 }))
   expect(denied).toEqual({ ok: false, error: 'Bạn không có quyền dùng chức năng này' })
 })
+
+test('TC-E-07 xem lại giá đã đổi và xác nhận lần nữa mà không phải nhập lại phiếu', async () => {
+  await open(process.env.E2E_DATABASE_URL!)
+  await login('quanly')
+  await page.getByRole('link', { name: 'Nhận đặt tiệc' }).click()
+  await page.getByLabel('Tên chú rể').fill('Trần Hoài Nam')
+  await page.getByLabel('Tên cô dâu').fill('Lê Mai Chi')
+  await page.getByLabel('Điện thoại').fill('0912345678')
+  await page.getByLabel('Ngày tổ chức').fill(addDays(todayInVietnam(), 42))
+  await page.getByRole('combobox', { name: /^Ca/ }).selectOption({ index: 1 })
+  await page.getByRole('combobox', { name: /^Sảnh/ }).selectOption({ label: 'Hướng Dương - loại A, 20 bàn' })
+  await page.getByRole('checkbox', { name: /Tôm hùm nướng bơ tỏi/ }).check()
+  await page.getByRole('checkbox', { name: /Tôm sú hấp nước dừa/ }).check()
+  await page.getByLabel('Ghi chú món Tôm sú hấp nước dừa').fill('Ít muối')
+  await page.getByRole('checkbox', { name: /MC dẫn chương trình/ }).check()
+  await page.getByLabel('Số lượng MC dẫn chương trình').fill('2')
+  await expect(page.getByText('16.100.000 ₫')).toBeVisible()
+
+  // Thay đổi qua IPC khi biểu mẫu đang mở và vẫn hiển thị đơn giá cũ.
+  const list = await page.evaluate(() => window.api.call('services:list', undefined))
+  if (!list.ok) throw new Error(list.error)
+  const mc = list.data.find((item) => item.name === 'MC dẫn chương trình')!
+  const price = (unitPrice: number) =>
+    page.evaluate((item) => window.api.call('services:save', item), { ...mc, unitPrice })
+  try {
+    expect((await price(3_000_000)).ok).toBe(true)
+    const save = page.getByRole('button', { name: 'Lưu phiếu' })
+    await save.click()
+    await expect(page.getByRole('alert')).toContainText('đã thay đổi')
+    await expect(page.getByText('17.100.000 ₫')).toBeVisible()
+    await expect(page.getByLabel('Ghi chú món Tôm sú hấp nước dừa')).toHaveValue('Ít muối')
+    await expect(page.getByLabel('Số lượng MC dẫn chương trình')).toHaveValue('2')
+    await save.click()
+    await expect(page.getByRole('status')).toHaveText('Đã lưu phiếu đặt tiệc')
+    await expect(page.getByText('17.100.000 ₫')).toBeVisible()
+  } finally {
+    expect((await price(mc.unitPrice)).ok).toBe(true)
+  }
+})
+
+test('TC-E-08 lập lại cùng tháng sau khi thu thêm hóa đơn cập nhật cả doanh thu và CSV', async () => {
+  await open(process.env.E2E_DATABASE_URL!)
+  await login('quanly')
+  await page.getByRole('link', { name: 'Báo cáo tháng' }).click()
+  const revenue = page.getByTestId('revenue')
+  const before = Number((await revenue.innerText()).replace(/\D/g, ''))
+  const amount = await page.evaluate(async (paidAt) => {
+    const rows = await window.api.call('bookings:search', { keyword: 'Hồ Trung Tín', unpaidOnly: true })
+    if (!rows.ok) throw new Error(rows.error)
+    const invoice = { bookingId: rows.data[0]!.id, paidAt }
+    const preview = await window.api.call('invoices:preview', invoice)
+    if (!preview.ok) throw new Error(preview.error)
+    const { penaltyEnabled, penaltyRate, total } = preview.data
+    const result = await window.api.call('invoices:create', {
+      ...invoice,
+      confirmedRegulation: { penaltyEnabled, penaltyRate }
+    })
+    if (!result.ok) throw new Error(result.error)
+    return total
+  }, todayInVietnam())
+  expect(amount).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Lập báo cáo' }).click()
+  const after = before + amount
+  await expect(revenue).toHaveText(`${after.toLocaleString('vi-VN')} ₫`)
+  const file = join(profile, 'bao-cao-moi.csv')
+  await saveDialogReturns(file)
+  await page.getByRole('button', { name: 'Xuất CSV' }).click()
+  await expect.poll(() => existsSync(file) && readFileSync(file, 'utf8').split('\r\n').at(-1)).toContain(String(after))
+})

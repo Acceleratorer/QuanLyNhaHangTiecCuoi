@@ -1,5 +1,6 @@
 // Schema Zod dùng chung cho giao diện và main process. Main process luôn kiểm tra lại mọi dữ liệu nhận qua IPC.
 import { z } from 'zod'
+import { shiftRange } from './shifts'
 
 /** Đơn giá tối đa 1 tỷ: 100 món x 10.000 bàn vẫn nằm trong số nguyên an toàn của JavaScript. */
 const MAX_PRICE = 1_000_000_000
@@ -50,7 +51,10 @@ export const hallTypeInput = z.object({
 export const shiftInput = z.object({
   id: id.optional(),
   name: text('Tên ca', 50),
-  time: text('Giờ', 50)
+  time: text('Giờ', 50).refine(
+    (time) => shiftRange(time) !== null,
+    'Nhập giờ dạng HH:mm - HH:mm, giờ kết thúc phải sau giờ bắt đầu trong cùng ngày'
+  )
 })
 export const dishInput = z.object({
   id: id.optional(),
@@ -77,6 +81,8 @@ export const availabilityInput = z.object({ eventDate: isoDate, shiftId: id })
 const unique = (key: 'dishId' | 'serviceId') => (rows: Record<string, unknown>[]) =>
   new Set(rows.map((row) => row[key])).size === rows.length
 
+const confirmedItem = z.object({ name: text('Tên', 150), unitPrice: money('Đơn giá') })
+
 export const bookingInput = z.object({
   groomName: text('Tên chú rể'),
   brideName: text('Tên cô dâu'),
@@ -87,17 +93,18 @@ export const bookingInput = z.object({
   eventDate: isoDate,
   shiftId: id,
   hallId: id,
+  confirmedSlot: z.object({ hallName: text('Tên sảnh'), shiftName: text('Tên ca', 50), shiftTime: text('Giờ', 50) }),
   tableCount: count('Số lượng bàn', 1),
   spareTables: count('Số bàn dự trữ', 0),
   depositAmount: money('Tiền đặt cọc', MAX_DEPOSIT),
   note,
   dishes: z
-    .array(z.object({ dishId: id, note }))
+    .array(z.object({ dishId: id, note, confirmed: confirmedItem }))
     .min(1, 'Chọn ít nhất một món ăn')
     .max(100)
     .refine(unique('dishId'), 'Món ăn bị trùng'),
   services: z
-    .array(z.object({ serviceId: id, quantity: count('Số lượng dịch vụ', 1) }))
+    .array(z.object({ serviceId: id, quantity: count('Số lượng dịch vụ', 1), confirmed: confirmedItem }))
     .max(100)
     .refine(unique('serviceId'), 'Dịch vụ bị trùng')
 })

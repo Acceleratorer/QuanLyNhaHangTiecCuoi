@@ -10,10 +10,11 @@ beforeAll(async () => {
   // 10.000 tiệc rải trên 8 sảnh, 2 ca, khoảng 625 ngày; một nửa đã có hóa đơn.
   await db.$executeRaw`
     INSERT INTO bookings (groom_name, bride_name, phone, event_date, booked_at, hall_id, shift_id, created_by,
-                          table_count, spare_tables, table_price, deposit_amount, hall_type_name, shift_time)
+                          table_count, spare_tables, table_price, deposit_amount, hall_type_name, shift_time,
+                          hall_name, shift_name)
     SELECT 'Chú rể ' || n, 'Cô dâu ' || n, '09' || lpad(n::text, 8, '0'),
            DATE '2025-01-01' + n / 16, DATE '2024-12-01', n % 8 + 1, (n / 8) % 2 + 1, 1, 10, 0, 1000000, 0,
-           t.name, s.time
+           t.name, s.time, h.name, s.name
     FROM generate_series(0, ${BOOKINGS - 1}) AS n
     JOIN halls h ON h.id = n % 8 + 1
     JOIN hall_types t ON t.id = h.hall_type_id

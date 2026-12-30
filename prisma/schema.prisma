@@ -81,8 +81,10 @@ model Service {
 model Booking {
   id            Int              @id @default(autoincrement())
   hallId        Int              @map("hall_id")
+  hallName      String           @map("hall_name")
   hallTypeName  String           @map("hall_type_name")
   shiftId       Int              @map("shift_id")
+  shiftName     String           @map("shift_name")
   shiftTime     String           @map("shift_time")
   createdById   Int              @map("created_by")
   bookedAt      DateTime         @map("booked_at") @db.Date
@@ -111,6 +113,7 @@ model Booking {
 model BookingDish {
   bookingId Int     @map("booking_id")
   dishId    Int     @map("dish_id")
+  dishName  String  @map("dish_name")
   unitPrice BigInt  @map("unit_price")
   note      String  @default("")
   booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
@@ -122,12 +125,13 @@ model BookingDish {
 
 /// CTDatDichVu
 model BookingService {
-  bookingId Int     @map("booking_id")
-  serviceId Int     @map("service_id")
-  quantity  Int
-  unitPrice BigInt  @map("unit_price")
-  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  bookingId   Int     @map("booking_id")
+  serviceId   Int     @map("service_id")
+  serviceName String  @map("service_name")
+  quantity    Int
+  unitPrice   BigInt  @map("unit_price")
+  booking     Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  service     Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
 
   @@id([bookingId, serviceId])
   @@map("booking_services")

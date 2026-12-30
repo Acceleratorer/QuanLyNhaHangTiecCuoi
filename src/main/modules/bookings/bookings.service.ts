@@ -2,6 +2,8 @@
 import type { z } from 'zod'
 import { fitsHall, serviceTotalOf, tablePriceOf } from '../../../shared/rules'
 import type { bookingFilter, bookingInput } from '../../../shared/schemas'
+import { conflictsWithBooking, shiftRange } from '../../../shared/shifts'
+import { Prisma } from '../../generated/prisma/client'
 import { toDate, toIso } from '../../lib/db'
 import { AppError, rejectDuplicate } from '../../lib/errors'
 import type { Context } from '../../lib/route'
@@ -11,59 +13,101 @@ const SEARCH_LIMIT = 200
 
 const vnd = (value: number) => `${value.toLocaleString('vi-VN')} ₫`
 
-/** Lập phiếu: kiểm tra QĐ1, QĐ2, sức chứa, tiền cọc rồi lưu phiếu và chi tiết trong một transaction. */
+const occupied = 'Sảnh đã có tiệc trong ngày và khung giờ này, hãy chọn sảnh, ngày hoặc ca khác'
+
+type CatalogItem = { id: number; name: string; unitPrice: bigint }
+
+function checkItem(item: CatalogItem, confirmed: { name: string; unitPrice: number }) {
+  if (item.name !== confirmed.name || Number(item.unitPrice) !== confirmed.unitPrice)
+    throw new AppError(`Tên hoặc đơn giá của “${confirmed.name}” đã thay đổi. Hãy kiểm tra lại phiếu trước khi lưu.`)
+}
+
+/** Kiểm tra và lưu trong cùng giao dịch, giữ khóa trên các dòng giá cho đến khi ghi xong. */
 export async function createBooking({ db, user, today }: Context, input: z.output<typeof bookingInput>) {
   if (input.eventDate < today) throw new AppError('Ngày tổ chức đã qua, hãy chọn ngày khác')
+  const { dishes, services, eventDate, confirmedSlot, ...fields } = input
+  const date = toDate(eventDate)
 
-  const dishIds = input.dishes.map((line) => line.dishId)
-  const serviceIds = input.services.map((line) => line.serviceId)
-  const [hall, shift, dishes, services] = await Promise.all([
-    db.hall.findFirst({ where: { id: input.hallId, isActive: true }, include: { hallType: true } }),
-    db.shift.findFirst({ where: { id: input.shiftId, isActive: true } }),
-    db.dish.findMany({ where: { id: { in: dishIds }, isActive: true } }),
-    db.service.findMany({ where: { id: { in: serviceIds }, isActive: true } })
-  ])
-  if (!hall || !hall.hallType.isActive) throw new AppError('Sảnh hoặc loại sảnh không còn được sử dụng')
-  if (!shift) throw new AppError('Ca không còn được sử dụng')
-  if (dishes.length !== dishIds.length) throw new AppError('Có món ăn không còn được phục vụ')
-  if (services.length !== serviceIds.length) throw new AppError('Có dịch vụ không còn được cung cấp')
-  if (!fitsHall(input.tableCount, input.spareTables, hall.maxTables))
-    throw new AppError(`Sảnh ${hall.name} chỉ chứa tối đa ${hall.maxTables} bàn, tính cả bàn dự trữ`)
+  return rejectDuplicate(occupied, () =>
+    db.$transaction(
+      async (tx) => {
+        // Hai máy đặt cùng sảnh phải lần lượt kiểm tra lịch, kể cả khi mã ca khác nhau.
+        await tx.$queryRaw`SELECT id FROM halls WHERE id = ${input.hallId} FOR UPDATE`
+        await tx.$queryRaw`SELECT id FROM shifts WHERE id = ${input.shiftId} FOR SHARE`
+        const hall = await tx.hall.findFirst({
+          where: { id: input.hallId, isActive: true },
+          include: { hallType: true }
+        })
+        const shift = await tx.shift.findFirst({ where: { id: input.shiftId, isActive: true } })
+        if (!hall || !hall.hallType.isActive) throw new AppError('Sảnh hoặc loại sảnh không còn được sử dụng')
+        if (!shift || !shiftRange(shift.time)) throw new AppError('Ca không còn sử dụng hoặc giờ ca không hợp lệ')
+        if (
+          hall.name !== confirmedSlot.hallName ||
+          shift.name !== confirmedSlot.shiftName ||
+          shift.time !== confirmedSlot.shiftTime
+        )
+          throw new AppError('Thông tin sảnh hoặc ca đã thay đổi. Hãy kiểm tra lại lịch trước khi lưu.')
+        if (!fitsHall(input.tableCount, input.spareTables, hall.maxTables))
+          throw new AppError(`Sảnh ${hall.name} chỉ chứa tối đa ${hall.maxTables} bàn, tính cả bàn dự trữ`)
 
-  // Đơn giá luôn lấy từ CSDL, không tin giá do giao diện gửi lên.
-  const dishPrice = new Map(dishes.map((dish) => [dish.id, Number(dish.unitPrice)]))
-  const servicePrice = new Map(services.map((service) => [service.id, Number(service.unitPrice)]))
-  const dishLines = input.dishes.map((line) => ({ ...line, unitPrice: dishPrice.get(line.dishId)! }))
-  const serviceLines = input.services.map((line) => ({ ...line, unitPrice: servicePrice.get(line.serviceId)! }))
+        const bookings = await tx.booking.findMany({
+          where: { hallId: hall.id, eventDate: date },
+          select: { shiftId: true, shiftTime: true }
+        })
+        if (bookings.some((booking) => conflictsWithBooking(shift, booking))) throw new AppError(occupied)
 
-  const tablePrice = tablePriceOf(dishLines)
-  const minPrice = Number(hall.hallType.minPricePerTable)
-  if (tablePrice < minPrice)
-    throw new AppError(
-      `Đơn giá bàn ${vnd(tablePrice)} thấp hơn mức tối thiểu ${vnd(minPrice)} của loại sảnh ${hall.hallType.name}`
+        const menu = await tx.$queryRaw<CatalogItem[]>`
+        SELECT id, name, unit_price AS "unitPrice" FROM dishes
+        WHERE is_active AND id IN (${Prisma.join(dishes.map((line) => line.dishId))}) ORDER BY id FOR SHARE`
+        const extras = services.length
+          ? await tx.$queryRaw<CatalogItem[]>`
+            SELECT id, name, unit_price AS "unitPrice" FROM services
+            WHERE is_active AND id IN (${Prisma.join(services.map((line) => line.serviceId))}) ORDER BY id FOR SHARE`
+          : []
+        // Chỉ so sánh với thông tin đã hiển thị. Tên và giá ghi vào phiếu luôn lấy từ CSDL.
+        const dishLines = dishes.map(({ dishId, note, confirmed }) => {
+          const dish = menu.find((item) => item.id === dishId)
+          if (!dish) throw new AppError('Có món ăn không còn được phục vụ')
+          checkItem(dish, confirmed)
+          return { dishId, note, dishName: dish.name, unitPrice: Number(dish.unitPrice) }
+        })
+        const serviceLines = services.map(({ serviceId, quantity, confirmed }) => {
+          const service = extras.find((item) => item.id === serviceId)
+          if (!service) throw new AppError('Có dịch vụ không còn được cung cấp')
+          checkItem(service, confirmed)
+          return { serviceId, quantity, serviceName: service.name, unitPrice: Number(service.unitPrice) }
+        })
+
+        const tablePrice = tablePriceOf(dishLines)
+        const minPrice = Number(hall.hallType.minPricePerTable)
+        if (tablePrice < minPrice)
+          throw new AppError(
+            `Đơn giá bàn ${vnd(tablePrice)} thấp hơn mức tối thiểu ${vnd(minPrice)} của loại sảnh ${hall.hallType.name}`
+          )
+        const estimate = tablePrice * input.tableCount + serviceTotalOf(serviceLines)
+        if (input.depositAmount > estimate)
+          throw new AppError(`Tiền đặt cọc không được vượt tổng tiền dự kiến ${vnd(estimate)}`)
+
+        return tx.booking.create({
+          data: {
+            ...fields,
+            hallName: hall.name,
+            hallTypeName: hall.hallType.name,
+            shiftName: shift.name,
+            shiftTime: shift.time,
+            eventDate: date,
+            bookedAt: toDate(today),
+            createdById: user.id,
+            tablePrice,
+            dishes: { create: dishLines },
+            services: { create: serviceLines }
+          },
+          select: { id: true }
+        })
+      },
+      { isolationLevel: 'ReadCommitted' }
     )
-  const estimate = tablePrice * input.tableCount + serviceTotalOf(serviceLines)
-  if (input.depositAmount > estimate)
-    throw new AppError(`Tiền đặt cọc không được vượt tổng tiền dự kiến ${vnd(estimate)}`)
-
-  const { dishes: _dishes, services: _services, eventDate, ...fields } = input
-  // Ràng buộc unique (sảnh, ca, ngày) quyết định cuối cùng khi hai máy lưu cùng lúc.
-  const booking = await rejectDuplicate('Sảnh đã có tiệc trong ngày và ca này, hãy chọn sảnh, ngày hoặc ca khác', () =>
-    db.booking.create({
-      data: {
-        ...fields,
-        hallTypeName: hall.hallType.name,
-        shiftTime: shift.time,
-        eventDate: toDate(eventDate),
-        bookedAt: toDate(today),
-        createdById: user.id,
-        tablePrice,
-        dishes: { create: dishLines },
-        services: { create: serviceLines }
-      }
-    })
   )
-  return { id: booking.id }
 }
 
 /** Tra cứu theo các tiêu chí; bỏ trống tiêu chí thì trả về các tiệc mới nhất. */
@@ -83,7 +127,7 @@ export async function searchBookings({ db }: Context, filter: z.output<typeof bo
       shiftId: filter.shiftId,
       ...(filter.unpaidOnly && { invoice: null })
     },
-    include: { hall: true, shift: true, invoice: { select: { id: true } } },
+    include: { invoice: { select: { id: true } } },
     orderBy: [{ eventDate: 'desc' }, { id: 'desc' }],
     take: SEARCH_LIMIT
   })
@@ -92,9 +136,9 @@ export async function searchBookings({ db }: Context, filter: z.output<typeof bo
     groomName: row.groomName,
     brideName: row.brideName,
     phone: row.phone,
-    hallName: row.hall.name,
+    hallName: row.hallName,
     eventDate: toIso(row.eventDate),
-    shiftName: row.shift.name,
+    shiftName: row.shiftName,
     shiftTime: row.shiftTime,
     tableCount: row.tableCount,
     paid: row.invoice !== null
@@ -106,11 +150,9 @@ export async function getBooking({ db }: Pick<Context, 'db'>, id: number) {
   const row = await db.booking.findUnique({
     where: { id },
     include: {
-      hall: { include: { hallType: true } },
-      shift: true,
       createdBy: { select: { fullName: true } },
-      dishes: { include: { dish: true }, orderBy: { dishId: 'asc' } },
-      services: { include: { service: true }, orderBy: { serviceId: 'asc' } },
+      dishes: { orderBy: { dishId: 'asc' } },
+      services: { orderBy: { serviceId: 'asc' } },
       invoice: { select: { id: true } }
     }
   })
@@ -122,9 +164,9 @@ export async function getBooking({ db }: Pick<Context, 'db'>, id: number) {
     phone: row.phone,
     eventDate: toIso(row.eventDate),
     bookedAt: toIso(row.bookedAt),
-    shiftName: row.shift.name,
+    shiftName: row.shiftName,
     shiftTime: row.shiftTime,
-    hallName: row.hall.name,
+    hallName: row.hallName,
     hallTypeName: row.hallTypeName,
     tableCount: row.tableCount,
     spareTables: row.spareTables,
@@ -135,13 +177,13 @@ export async function getBooking({ db }: Pick<Context, 'db'>, id: number) {
     invoiceId: row.invoice?.id ?? null,
     dishes: row.dishes.map((line) => ({
       dishId: line.dishId,
-      name: line.dish.name,
+      name: line.dishName,
       unitPrice: Number(line.unitPrice),
       note: line.note
     })),
     services: row.services.map((line) => ({
       serviceId: line.serviceId,
-      name: line.service.name,
+      name: line.serviceName,
       quantity: line.quantity,
       unitPrice: Number(line.unitPrice)
     }))

@@ -11,13 +11,14 @@ export function Reports() {
   const [year, month] = todayInVietnam().split('-').map(Number) as [number, number]
   const [form, setForm] = useState({ month, year })
   const [period, setPeriod] = useState(form)
-  const { data, error } = useQuery('reports:monthly', period)
+  const { data, error, reload } = useQuery('reports:monthly', period)
   const file = useAction()
   const name = `Bao-cao-doanh-so-${period.year}-${two(period.month)}`
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    setPeriod(form)
+    if (period.month === form.month && period.year === form.year) reload()
+    else setPeriod(form)
   }
   const saveCsv = () =>
     void file.run(async () => {

@@ -65,7 +65,7 @@ export async function createInvoice(ctx: Context, input: z.output<typeof invoice
 export async function getInvoice({ db }: Context, id: number) {
   const row = await db.invoice.findUnique({
     where: { id },
-    include: { details: { orderBy: { serviceId: 'asc' } }, booking: { include: { hall: true, shift: true } } }
+    include: { details: { orderBy: { serviceId: 'asc' } }, booking: true }
   })
   if (!row) throw new AppError('Không tìm thấy hóa đơn')
   const eventDate = toIso(row.booking.eventDate)
@@ -76,8 +76,8 @@ export async function getInvoice({ db }: Context, id: number) {
     groomName: row.booking.groomName,
     brideName: row.booking.brideName,
     phone: row.booking.phone,
-    hallName: row.booking.hall.name,
-    shiftName: row.booking.shift.name,
+    hallName: row.booking.hallName,
+    shiftName: row.booking.shiftName,
     eventDate,
     paidAt,
     daysLate: daysLate(eventDate, paidAt),
