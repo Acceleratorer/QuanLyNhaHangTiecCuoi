@@ -18,7 +18,8 @@ src/
 ├── renderer/src/
 │   ├── App.tsx           # menu theo vai trò, định tuyến
 │   ├── features/         # mỗi màn hình một file
-│   ├── components/       # UI dùng chung
+│   ├── components/       # UI dùng chung, biểu tượng SVG
+│   ├── assets/fonts/     # chữ Be Vietnam Pro và giấy phép
 │   └── lib/              # gọi API, định dạng VND và ngày
 └── shared/               # quy tắc tính toán, schema Zod, kiểu của cầu nối IPC
 config/                   # Electron, ESLint, Prettier, Vitest và Playwright
