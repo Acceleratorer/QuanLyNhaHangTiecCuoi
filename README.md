@@ -33,7 +33,7 @@
 | STT | MSSV | Họ và Tên | Chức vụ | Github | Email |
 | ---: | :---: | --- | --- | --- | --- |
 | 1 | 25521650 | Lê Minh Nhựt Tân | Thành viên | [Acceleratorer](https://github.com/Acceleratorer) | 25521650@gm.uit.edu.vn |
-| 2 | 25520097 | Phùng Thế Tuấn Anh | Thành viên | [bluek7041-code](https://github.com/osmanuan) | 25520097@gm.uit.edu.vn |
+| 2 | 25520097 | Phùng Thế Tuấn Anh | Thành viên | [osmanuan](https://github.com/osmanuan) | 25520097@gm.uit.edu.vn |
 | 3 | 25520077 | Nguyễn Hữu Tuấn Anh | Thành viên | [RomeoDiTimJuliet](https://github.com/RomeoDiTimJuliet) | 25520077@gm.uit.edu.vn |
 
 ## Giới thiệu
