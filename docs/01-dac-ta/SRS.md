@@ -1,12 +1,14 @@
 # Đặc tả yêu cầu phần mềm: Quản lý tiệc cưới
 
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
 | Thuộc tính | Nội dung |
 | --- | --- |
 | Mã tài liệu | QLTC-SRS-01 |
 | Phiên bản | 1.4 |
 | Ngày cập nhật | 29/12/2026 |
 | Tình trạng | Chờ cả nhóm duyệt qua pull request |
-| Nguồn | [`SRS_Spec.pdf`](../../SRS_Spec.pdf), chuyển sang Markdown để theo dõi thay đổi bằng git |
+| Nguồn | [`SRS_Spec.pdf`](../nop-bai/SRS_Spec.pdf), chuyển sang Markdown để theo dõi thay đổi bằng git |
 
 Phần khác với bản PDF v1.3 đến từ [CR-01](CR-01.md). Xem thay đổi: `git log -p docs/01-dac-ta/SRS.md`.
 
@@ -242,7 +244,7 @@ Luồng phụ: giá trị sai thì từ chối và nêu lý do; danh mục đã 
 | C01 | Mã, trùng tên, xóa sảnh | Mã tăng tự động, hiển thị dạng PDT00001 và HD00001. Tên sảnh không trùng. Sảnh đã có tiệc thì ngừng sử dụng, chưa có thì xóa hẳn |
 | C02 | Đổi, sửa, hủy phiếu đã lưu | Ngoài phạm vi, phiếu đã lưu chỉ đọc |
 | C03 | Cọc, bàn dự trữ, sức chứa | Cọc từ 0 đến tổng dự kiến. Bàn đặt cộng bàn dự trữ không vượt sức chứa. Bàn dự trữ không tính tiền |
-| C04 | Cách tính phạt | Tổng hóa đơn x tỷ lệ x số ngày dương lịch trễ, không cộng dồn, làm tròn đến đồng. Theo trigger `TinhPhatTraTre` trong `Database_ERD.sql` |
+| C04 | Cách tính phạt | Tổng hóa đơn x tỷ lệ x số ngày dương lịch trễ, không cộng dồn, làm tròn đến đồng. Theo trigger `TinhPhatTraTre` trong [`Database_ERD.sql`](../03-thiet-ke/Database_ERD.sql) |
 | C05 | Tiền món ăn | Đơn giá bàn bằng tổng giá các món đã chọn cho một bàn, phải đạt mức tối thiểu của loại sảnh |
 | C06 | Ghi nhận doanh thu | Theo ngày thanh toán, chỉ tính tiệc đã có hóa đơn, không gồm tiền phạt |
 | C07 | Tỉ lệ khi doanh thu bằng 0 | Bằng 0 |

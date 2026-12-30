@@ -1,6 +1,8 @@
 # Tài liệu triển khai hệ thống: Quản lý tiệc cưới
 
-Phiên bản ứng dụng 1.0.0, ngày 29/12/2026. Bản nộp dạng PDF: [`docs/nop-bai`](../nop-bai).
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
+Phiên bản ứng dụng 1.0.0, ngày 29/12/2026. Xem [báo cáo kiểm thử và triển khai đã nộp (PDF)](../nop-bai/25521650_LeMinhNhutTan_KiemthuTrienkhai.pdf).
 
 ## 1. Mô hình triển khai
 

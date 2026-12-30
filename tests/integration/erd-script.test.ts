@@ -10,7 +10,7 @@ const client = new Client({ connectionString: process.env.TEST_DATABASE_URL })
 beforeAll(async () => {
   await client.connect()
   await client.query('DROP SCHEMA IF EXISTS erd_check CASCADE; CREATE SCHEMA erd_check; SET search_path = erd_check')
-  await client.query(readFileSync('Database_ERD.sql', 'utf8'))
+  await client.query(readFileSync('docs/03-thiet-ke/Database_ERD.sql', 'utf8'))
   await client.query(`
     INSERT INTO LoaiSanh (TenLoaiSanh, DonGiaBanToiThieu) VALUES ('A', 1000000);
     INSERT INTO Ca (TenCa, Gio) VALUES ('Trưa', '10:00');

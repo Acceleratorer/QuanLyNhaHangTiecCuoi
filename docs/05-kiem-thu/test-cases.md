@@ -1,5 +1,7 @@
 # Danh sách test case
 
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
 Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết quả ghi theo lần chạy cuối ngày 29/12/2026.
 
 Ưu tiên: Cao là sai thì mất tiền, trùng lịch, lộ dữ liệu hoặc không dùng được; TB là ảnh hưởng một thao tác, có cách làm khác.
@@ -123,7 +125,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 
 ## 9. Script thiết kế CSDL
 
-Điều kiện trước: chạy `Database_ERD.sql` trong một schema trống; có một sảnh loại A, 20 bàn.
+Điều kiện trước: chạy [`Database_ERD.sql`](../03-thiet-ke/Database_ERD.sql) trong một schema trống; có một sảnh loại A, 20 bàn.
 
 | Mã | Yêu cầu | Mục tiêu | Dữ liệu và các bước | Kết quả mong đợi | Kết quả | Ưu tiên |
 | --- | --- | --- | --- | --- | --- | --- |

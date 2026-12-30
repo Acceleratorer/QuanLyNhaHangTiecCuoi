@@ -1,4 +1,6 @@
-# ỨNG DỤNG DESKTOP
+# Cấu trúc ứng dụng desktop
+
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
 
 Electron + React + TypeScript. Thư mục nghiệp vụ được nhóm theo chức năng.
 
@@ -28,15 +30,15 @@ docs/                     # tài liệu theo từng bước của quy trình
 
 | Màn hình | Nội dung | Vai trò |
 | --- | --- | --- |
-| Kết nối CSDL | nhập máy chủ lần đầu | mọi người |
-| Đăng nhập | tài khoản nội bộ | mọi người |
-| Trang chủ | tiệc hôm nay, tiệc chưa có hóa đơn, tình trạng sảnh theo ngày và ca | tất cả (sảnh: tiếp nhận, quản lý) |
-| Nhận đặt tiệc | BM2 | tiếp nhận, quản lý |
-| Tra cứu tiệc | BM3, chi tiết phiếu | tất cả |
-| Lập hóa đơn | BM4 | thanh toán, quản lý |
-| Danh sách sảnh | BM1 | tiếp nhận, quản lý |
-| Báo cáo tháng | BM5, xuất CSV và PDF | quản lý |
-| Thay đổi quy định | QĐ6 | quản lý |
+| [Kết nối CSDL](../images/01-ket-noi-csdl.png) | nhập máy chủ lần đầu | mọi người |
+| [Đăng nhập](../images/02-dang-nhap.png) | tài khoản nội bộ | mọi người |
+| [Trang chủ](../images/03-trang-chu.png) | tiệc hôm nay, tiệc chưa có hóa đơn, tình trạng sảnh theo ngày và ca | tất cả (sảnh: tiếp nhận, quản lý) |
+| [Nhận đặt tiệc](../images/05-nhan-dat-tiec.png) | BM2 | tiếp nhận, quản lý |
+| [Tra cứu tiệc](../images/07-tra-cuu.png) | BM3, [chi tiết phiếu](../images/06-chi-tiet-phieu.png) | tất cả |
+| [Lập hóa đơn](../images/08-hoa-don.png) | BM4 | thanh toán, quản lý |
+| [Danh sách sảnh](../images/04-danh-sach-sanh.png) | BM1 | tiếp nhận, quản lý |
+| [Báo cáo tháng](../images/10-bao-cao.png) | BM5, xuất CSV và PDF | quản lý |
+| [Thay đổi quy định](../images/09-quy-dinh.png) | QĐ6 | quản lý |
 
 ## Hành vi chung
 
@@ -45,11 +47,11 @@ docs/                     # tài liệu theo từng bước của quy trình
 - Xóa dữ liệu phải có hộp thoại xác nhận.
 - Có bản in cho hóa đơn và phiếu đặt tiệc (A4).
 
-# CƠ SỞ DỮ LIỆU
+## Cơ sở dữ liệu
 
-PostgreSQL, quản lý bằng Prisma Migrate.
+Prisma Migrate quản lý [lược đồ PostgreSQL](../../prisma/schema.prisma). Xem [thiết kế dữ liệu](du-lieu.md) để đối chiếu với ERD đã nộp.
 
-## Quan hệ
+### Quan hệ
 
 ```mermaid
 erDiagram
@@ -69,28 +71,28 @@ erDiagram
 
 `REGULATIONS` là bảng tham số, không có quan hệ với bảng khác.
 
-## Bảng
+### Bảng
 
 | Bảng | Sơ đồ CSDL | Cột chính |
 | --- | --- | --- |
-| `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table |
-| `halls` | | **id**, hall_type_id, name, max_tables, note |
-| `shifts` | | **id**, name, time |
+| `hall_types` | `LoaiSanh` | **id**, name, min_price_per_table, is_active |
+| `halls` | `Sanh` | **id**, hall_type_id, name, max_tables, note, is_active |
+| `shifts` | `Ca` | **id**, name, time, is_active |
 | `bookings` | `TiecCuoi` | **id**, hall_id, hall_type_name, shift_id, shift_time, booked_at, event_date, groom_name, bride_name, phone, table_count, spare_tables, table_price, deposit_amount, note, created_by |
-| `dishes` | | **id**, name, unit_price, note, is_active |
-| `booking_dishes` | | **booking_id, dish_id**, unit_price, note |
-| `services` | | **id**, name, unit_price, is_active |
-| `booking_services` | | **booking_id, service_id**, quantity, unit_price |
+| `dishes` | `MonAn` | **id**, name, unit_price, note, is_active |
+| `booking_dishes` | `CTDatMonAn` | **booking_id, dish_id**, unit_price, note |
+| `services` | `DichVu` | **id**, name, unit_price, is_active |
+| `booking_services` | `CTDatDichVu` | **booking_id, service_id**, quantity, unit_price |
 | `invoices` | `HoaDon` | **id**, booking_id (unique), paid_at, table_count, table_price, table_total, service_total, penalty, total, deposit_amount, remaining_amount |
 | `invoice_details` | `CTHD` | **invoice_id, service_id**, service_name, quantity, unit_price, amount |
 | `regulations` | `QuyDinh` | **id**, penalty_enabled, penalty_rate |
 | `monthly_reports` | `BaoCaoDoanhSo` | **id**, month, year, total_revenue; unique (month, year) |
 | `monthly_report_details` | `CTBaoCaoDoanhSo` | **report_id, day**, booking_count, revenue, revenue_ratio |
-| `users` | | **id**, username (unique), password_hash, full_name, role, is_active |
+| `users` | [CR-01](../01-dac-ta/CR-01.md) | **id**, username (unique), password_hash, full_name, role, is_active |
 
 Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 
-## Quy định và ràng buộc (theo SRS)
+### Quy định và ràng buộc (theo SRS)
 
 - **QĐ1:** có 5 loại sảnh A, B, C, D, E. Giá bàn của tiệc không thấp hơn giá bàn tối thiểu của loại sảnh.
 - **QĐ2:** không đặt trùng sảnh + ngày + ca (unique trên `hall_id, shift_id, event_date`). Có 2 ca (Trưa, Tối), 100 món ăn và 20 dịch vụ.
@@ -99,14 +101,14 @@ Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 - Số bàn không vượt quá `max_tables` của sảnh.
 - Cột tiền là số nguyên VND.
 
-## Mở rộng (SRS chưa quy định, chưa làm)
+### Mở rộng (SRS chưa quy định, chưa làm)
 
 - Hủy tiệc và trạng thái tiệc.
 - Ghi nhận nhiều lần thanh toán (bảng `payments` liên kết với `invoices`, làm rõ cách tính tiền cọc). Hiện tại thanh toán thể hiện qua `invoices` và `invoice_details`.
 - Bảng `customers` (sơ đồ lưu tên cô dâu, chú rể và điện thoại ngay trong `TiecCuoi`).
 - Phân công nhân viên cho tiệc, nhật ký thao tác (audit log).
 
-## Dữ liệu mẫu
+### Dữ liệu mẫu
 
 - Mỗi vai trò 1 tài khoản.
 - 5 loại sảnh A–E và một số sảnh.
@@ -114,9 +116,9 @@ Cột in đậm là khóa chính. Các bảng chi tiết dùng khóa ghép.
 - 100 món ăn, 20 dịch vụ.
 - Một số tiệc và hóa đơn mẫu.
 
-# KÊNH IPC
+## Kênh IPC
 
-Danh sách đầy đủ kèm vai trò và schema nằm ở `src/main/routes.ts`.
+[Bảng định tuyến](../../src/main/routes.ts) khai báo quyền và schema của từng kênh nghiệp vụ. [Dispatcher](../../src/main/dispatch.ts) xử lý riêng kênh `auth:login`.
 
 | Nhóm | Kênh |
 | --- | --- |

@@ -1,5 +1,7 @@
 # Nhật ký sử dụng AI
 
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
 Các lần dùng AI trước (SRS, UML, ERD) đã ghi trong ba file PDF gốc. File này ghi giai đoạn hiện thực, kiểm thử và triển khai.
 
 ## 1. Công cụ và phạm vi
@@ -32,7 +34,7 @@ Trước khi viết mã, AI đã đọc tài liệu của nhóm và của môn, 
 | Báo lỗi dù đã kết nối được khi máy không có kho khóa | TC-E-01 chạy trên Linux ở CI |
 | Gợi ý nằm trong nhãn ô nhập, trình đọc màn hình đọc sai tên ô | TC-E-03 |
 | Workflow CI dùng `checkout@v4`, không đọc được repo SHA-256 | Lần chạy CI đầu tiên |
-| Tự chọn cách tính phạt trên phần còn lại sau cọc, khác script CSDL của nhóm | Đối chiếu với `Database_ERD.sql`, TC-D-01 |
+| Tự chọn cách tính phạt trên phần còn lại sau cọc, khác script CSDL của nhóm | Đối chiếu với [`Database_ERD.sql`](../03-thiet-ke/Database_ERD.sql), TC-D-01 |
 | Ngày trong CSV dạng ngày/tháng/năm, Excel vùng Mỹ đọc nhầm ngày và tháng | Mở file bằng Excel khi chạy UAT-05 |
 
 Mã do AI sinh biên dịch được và nhìn hợp lý ở cả chín trường hợp. Lỗi chỉ lộ ra khi chạy với CSDL thật, giá trị biên, môi trường khác, hoặc khi đối chiếu với tài liệu của nhóm.

@@ -29,11 +29,11 @@ Làm việc qua feature branch và pull request vào `main`.
 ## Tài liệu
 
 - `docs/README.md`: mục lục tài liệu theo từng bước của quy trình.
-- `docs/01-dac-ta/SRS.md`: đặc tả v1.4, **nguồn chuẩn** về phạm vi và quy định. `SRS_Spec.pdf` là bản v1.3 đã nộp.
-- `docs/03-thiet-ke/`: kiến trúc (ADR), CSDL và bảng đối chiếu tên với `Database_ERD.pdf`.
-- `Database_ERD.sql`: script thiết kế CSDL theo ERD (tên tiếng Việt). Ứng dụng chạy bằng `prisma/migrations`; test TC-D giữ hai bên cùng quy tắc.
-- `docs/02-mo-hinh/`: sơ đồ UML dạng Mermaid, chuyển từ `system_modeling.pdf`.
-- `STACK.md`, `STRUCTURE.md`: công nghệ, thư mục, màn hình, kênh IPC.
+- `docs/01-dac-ta/SRS.md`: đặc tả v1.4, **nguồn chuẩn** về phạm vi và quy định. `docs/nop-bai/SRS_Spec.pdf` là bản v1.3 đã nộp.
+- `docs/03-thiet-ke/`: kiến trúc (ADR), CSDL và bảng đối chiếu tên với `docs/nop-bai/Database_ERD.pdf`.
+- `docs/03-thiet-ke/Database_ERD.sql`: script thiết kế CSDL theo ERD (tên tiếng Việt). Ứng dụng chạy bằng `prisma/migrations`; test TC-D giữ hai bên cùng quy tắc.
+- `docs/02-mo-hinh/`: sơ đồ UML dạng Mermaid, chuyển từ `docs/nop-bai/system_modeling.pdf`.
+- `docs/03-thiet-ke/cong-nghe.md`, `docs/03-thiet-ke/cau-truc.md`: công nghệ, thư mục, màn hình, kênh IPC.
 - Đổi hành vi thì sửa SRS, bảng truy vết `docs/truy-vet.md` và test trong cùng pull request.
 
 Đọc chữ trong PDF: `pdftotext -layout -enc UTF-8 <file> -`
@@ -46,7 +46,7 @@ Chỉ làm ứng dụng desktop Electron, không làm web và Android.
 - Main process chia theo chức năng (`src/main/modules/<module>/<module>.service.ts`). Kênh IPC, vai trò và schema khai báo tập trung ở `src/main/routes.ts`; mọi lời gọi đi qua `src/main/dispatch.ts`.
 - `src/shared/` chứa schema Zod, kiểu dữ liệu và tên kênh IPC dùng chung cho hai phía.
 - Kiểm tra dữ liệu và quyền phải nằm ở main process. Bật `contextIsolation`, `sandbox`; tắt `nodeIntegration`.
-- Tên bảng tiếng Anh trong `STRUCTURE.md` ứng với tên tiếng Việt trong ERD (ví dụ `bookings` = `TiecCuoi`, `invoices` = `HoaDon`).
+- Tên bảng tiếng Anh trong `docs/03-thiet-ke/cau-truc.md` ứng với tên tiếng Việt trong ERD (ví dụ `bookings` = `TiecCuoi`, `invoices` = `HoaDon`).
 
 ## Quy định nghiệp vụ
 
@@ -62,5 +62,5 @@ Chỉ làm ứng dụng desktop Electron, không làm web và Android.
 C01-C10 có quyết định ở SRS mục 4.2, thay đổi được mô tả trong `docs/01-dac-ta/CR-01.md`. Muốn đổi các quyết định này thì hỏi nhóm trước.
 
 - Đăng nhập với ba vai trò theo SRS, không có màn hình quản lý tài khoản.
-- Hóa đơn dùng giá dịch vụ lúc đặt (QĐ4), không theo ghi chú trong `Database_ERD.pdf`.
+- Hóa đơn dùng giá dịch vụ lúc đặt (QĐ4), không theo ghi chú trong `docs/nop-bai/Database_ERD.pdf`.
 - PostgreSQL dùng chung trong mạng LAN, không có API server; chạy trên Windows; không dùng Python, Bun.

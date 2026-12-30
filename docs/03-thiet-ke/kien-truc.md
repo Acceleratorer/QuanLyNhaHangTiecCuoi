@@ -1,5 +1,7 @@
 # Thiết kế kiến trúc
 
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
 ## 1. Yêu cầu chi phối kiến trúc
 
 | Yêu cầu | Ảnh hưởng |
@@ -63,8 +65,8 @@ Một lời gọi đi qua đúng một cửa là `dispatch.ts`, theo thứ tự:
 
 ### ADR-01: Nghiệp vụ nằm trong main process của Electron, không dùng Spring Boot
 
-- **Bối cảnh:** báo cáo hiện thực trước ghi backend Spring Boot; `STACK.md` của nhóm ghi Electron với Node.
-- **Quyết định:** theo `STACK.md`. Một ngôn ngữ TypeScript cho cả hai phía, schema và công thức tính dùng chung, một bộ cài duy nhất.
+- Báo cáo hiện thực trước đề xuất Spring Boot. [Tài liệu công nghệ](cong-nghe.md) của nhóm chọn Electron với Node.js.
+- Nhóm dùng TypeScript cho cả giao diện và nghiệp vụ để chia sẻ schema và công thức tính trong một bộ cài.
 - **Đánh đổi:** không có API cho web hoặc điện thoại. Báo cáo cũ không còn khớp ở mục tech stack.
 
 ### ADR-02: Máy trạm kết nối thẳng tới PostgreSQL trong mạng nội bộ

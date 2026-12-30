@@ -1,6 +1,8 @@
 # Thiết kế dữ liệu
 
-Nguồn: [`Database_ERD.pdf`](../../Database_ERD.pdf) và script [`Database_ERD.sql`](../../Database_ERD.sql). Lược đồ đang chạy là [`prisma/schema.prisma`](../../prisma/schema.prisma) và [migration](../../prisma/migrations). Nếu tài liệu này và migration khác nhau thì migration đúng.
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
+Nguồn: [`Database_ERD.pdf`](../nop-bai/Database_ERD.pdf) và script [`Database_ERD.sql`](Database_ERD.sql). Lược đồ đang chạy là [`prisma/schema.prisma`](../../prisma/schema.prisma) và [migration](../../prisma/migrations). Nếu tài liệu này và migration khác nhau thì migration đúng.
 
 ## 1. ERD đã nộp, viết lại dạng văn bản
 

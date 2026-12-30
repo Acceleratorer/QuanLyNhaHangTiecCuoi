@@ -1,5 +1,7 @@
 # Hướng dẫn thử chấp nhận (UAT)
 
+[Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
+
 Dành cho người thử 6 kịch bản ở mục 6.3 của [tài liệu kiểm thử](kiem-thu.md). Các con số dưới đây tính theo dữ liệu mẫu nạp ngày 29/12/2026.
 
 Người thử tự ghi Đạt hoặc Không đạt, tên và ngày. Nếu Không đạt, ghi thêm màn hình và thông báo nhìn thấy. Không ghi thay cho người chưa thử.
