@@ -6,7 +6,7 @@
 
 | Yêu cầu | Ảnh hưởng |
 | --- | --- |
-| Nhiều nhân viên đặt tiệc cùng lúc, không được trùng sảnh, ngày, ca (QĐ2, NFR-06) | Dữ liệu dùng chung một nơi, ràng buộc unique ở CSDL |
+| Nhiều nhân viên đặt tiệc cùng lúc, không được trùng sảnh, ngày, ca (QĐ2, NFR-06) | Khóa dòng sảnh khi lưu, kiểm tra khoảng giờ và ràng buộc duy nhất ở CSDL |
 | Quyền theo vai trò (NFR-04) | Kiểm tra tập trung một cửa, không để giao diện quyết định |
 | Hóa đơn giữ giá lúc đặt (QĐ4), quy định mới không hồi tố (C08) | Chép giá vào chi tiết phiếu và hóa đơn |
 | Ứng dụng desktop, máy trạm Windows (NFR-10) | Electron, một bộ cài |
@@ -75,10 +75,11 @@ Một lời gọi đi qua đúng một cửa là `dispatch.ts`, theo thứ tự:
 - **Quyết định:** không làm API server.
 - **Đánh đổi, cũng là giới hạn bảo mật cần biết:** phân quyền nằm trong ứng dụng. Người có thông tin kết nối và một công cụ SQL sẽ đọc, ghi được CSDL mà không qua phân quyền. Giảm rủi ro bằng cách mã hóa thông tin kết nối trên máy trạm (NFR-05), chỉ mở cổng cho mạng nội bộ và đặt ràng buộc toàn vẹn ngay trong CSDL. Khi cần dùng ngoài mạng nội bộ thì phải thêm API server; `dispatch.ts` có thể chuyển sang chạy sau HTTP mà không sửa nghiệp vụ.
 
-### ADR-03: Chống đặt trùng bằng ràng buộc unique, không khóa ở ứng dụng
+### ADR-03. Chống trùng lịch khi nhiều máy cùng đặt tiệc
 
-- **Quyết định:** `UNIQUE (hall_id, shift_id, event_date)`. Ứng dụng kiểm tra trước để báo sớm, CSDL quyết định cuối cùng.
-- **Lý do:** đúng cả khi hai máy lưu trong cùng một thời điểm, không cần khóa thủ công.
+PostgreSQL giữ ràng buộc `UNIQUE (hall_id, shift_id, event_date)`. Hai mã ca khác nhau vẫn có thể giao giờ sau khi sửa danh mục. Khi lưu, ứng dụng khóa dòng sảnh bằng `FOR UPDATE` rồi đọc lịch trong ngày ở mức cô lập `ReadCommitted`. Máy đến sau sẽ thấy phiếu máy trước vừa ghi. Tra sảnh và lưu phiếu cùng đối chiếu mã ca và khoảng giờ trên phiếu đã đặt.
+
+Khi sửa danh mục ca, giao dịch khóa bảng `shifts` ở chế độ `SHARE ROW EXCLUSIVE` trước khi kiểm tra các ca đang dùng. Khi đặt tiệc, `FOR SHARE` giữ nguyên dữ liệu ca, món ăn và dịch vụ đã chọn trong lúc đối chiếu thông tin nhân viên đã xem và lưu phiếu.
 
 ### ADR-04: Tiền là số nguyên VND
 

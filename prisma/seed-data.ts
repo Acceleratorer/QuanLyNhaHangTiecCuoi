@@ -160,6 +160,7 @@ export async function seedDemo(db: Db): Promise<void> {
     const chosen = [index, index + 4, index + 9].map((position) => services[position % services.length]!)
     const lines = chosen.map((service) => ({
       serviceId: service.id,
+      serviceName: service.name,
       quantity: 1,
       unitPrice: Number(service.unitPrice)
     }))
@@ -175,15 +176,17 @@ export async function seedDemo(db: Db): Promise<void> {
         eventDate: toDate(eventDate),
         bookedAt: toDate(dayFromToday(offset - 45)),
         hallId: hall.id,
+        hallName: hall.name,
         hallTypeName: hall.hallType.name,
         shiftId: shifts[index % shifts.length]!.id,
+        shiftName: shifts[index % shifts.length]!.name,
         shiftTime: shifts[index % shifts.length]!.time,
         createdById: creator.id,
         tableCount,
         spareTables: 2,
         tablePrice,
         depositAmount,
-        dishes: { create: menu.map((dish) => ({ dishId: dish.id, unitPrice: dish.unitPrice })) },
+        dishes: { create: menu.map((dish) => ({ dishId: dish.id, dishName: dish.name, unitPrice: dish.unitPrice })) },
         services: { create: lines }
       }
     })
@@ -208,9 +211,8 @@ export async function seedDemo(db: Db): Promise<void> {
         depositAmount,
         ...amounts,
         details: {
-          create: lines.map((line, position) => ({
+          create: lines.map((line) => ({
             ...line,
-            serviceName: chosen[position]!.name,
             amount: line.quantity * line.unitPrice
           }))
         }

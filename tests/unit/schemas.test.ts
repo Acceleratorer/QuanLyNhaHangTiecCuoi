@@ -15,11 +15,12 @@ const booking = {
   phone: '0901234567',
   eventDate: '2026-12-20',
   shiftId: 1,
+  confirmedSlot: { hallName: 'Hướng Dương', shiftName: 'Trưa', shiftTime: '10:00 - 14:00' },
   hallId: 1,
   tableCount: 10,
   spareTables: 0,
   depositAmount: 0,
-  dishes: [{ dishId: 1 }],
+  dishes: [{ dishId: 1, confirmed: { name: 'Món thử', unitPrice: 1_000_000 } }],
   services: []
 }
 const accepts = (change: object) => bookingInput.safeParse({ ...booking, ...change }).success
@@ -43,8 +44,9 @@ describe('Phiếu đặt tiệc (BM2)', () => {
     ['bàn dự trữ âm', { spareTables: -1 }],
     ['cọc âm', { depositAmount: -1 }],
     ['chưa chọn món', { dishes: [] }],
-    ['món trùng', { dishes: [{ dishId: 1 }, { dishId: 1 }] }],
-    ['số lượng dịch vụ 0', { services: [{ serviceId: 1, quantity: 0 }] }]
+    ['thiếu giá đã xem', { dishes: [{ dishId: 1 }] }],
+    ['món trùng', { dishes: [...booking.dishes, ...booking.dishes] }],
+    ['số lượng dịch vụ 0', { services: [{ serviceId: 1, quantity: 0, confirmed: { name: 'MC', unitPrice: 500_000 } }] }]
   ])('TC-U-14 từ chối: %s', (_name, change) => {
     expect(accepts(change)).toBe(false)
   })

@@ -44,6 +44,10 @@ erDiagram
         int id PK
         int hall_id FK
         int shift_id FK
+        text hall_name
+        text hall_type_name
+        text shift_name
+        text shift_time
         date event_date
         date booked_at
         text groom_name
@@ -80,16 +84,16 @@ erDiagram
 | MonAn | `dishes` | thêm `is_active` |
 | DichVu | `services` | thêm `is_active` |
 | QuyDinh | `regulations` | ràng buộc chỉ có một dòng |
-| TiecCuoi | `bookings` | thêm `booked_at`, `note`, `created_by`, `hall_type_name`, `shift_time` (loại sảnh và giờ ca lúc đặt) |
-| CTDatMonAn | `booking_dishes` | |
-| CTDatDichVu | `booking_services` | |
+| TiecCuoi | `bookings` | thêm `booked_at`, `note`, `created_by`, `hall_name`, `hall_type_name`, `shift_name`, `shift_time` (sảnh và ca lúc đặt) |
+| CTDatMonAn | `booking_dishes` | thêm `dish_name` lúc đặt |
+| CTDatDichVu | `booking_services` | thêm `service_name` lúc đặt |
 | HoaDon | `invoices` | bỏ TenChuRe, TenCoDau vì đọc được qua `booking_id` và phiếu đã lưu là chỉ đọc |
 | CTHD | `invoice_details` | |
 | BaoCaoDoanhSo | `monthly_reports` | tách `month`, `year` |
 | CTBaoCaoDoanhSo | `monthly_report_details` | `Ngay` lưu số ngày trong tháng |
 | (không có) | `users` | CR-01 |
 
-Khi nâng cấp cơ sở dữ liệu cũ, migration điền loại sảnh và giờ ca theo danh mục hiện có. Nếu các giá trị này đã từng thay đổi trước khi nâng cấp, dữ liệu gốc lúc đặt không còn sẵn để khôi phục.
+Khi nâng cấp, dừng các máy trạm cũ, sao lưu CSDL và chạy `pnpm db:migrate` trước khi dùng bản mới. Migration `20261230000200_booking_names` ưu tiên tên dịch vụ trên hóa đơn của từng phiếu. Các tên chưa từng được lưu trên chứng từ lấy theo danh mục tại lúc nâng cấp. Không thể khôi phục tên đã đổi nếu thiếu lịch sử. Giá và số tiền trên chứng từ giữ nguyên.
 
 Tên bảng và cột dùng tiếng Anh theo quy ước trong `AGENTS.md`. Khóa chính là số tự tăng thay cho VARCHAR(20); mã hiển thị (PDT00001, HD00001) tạo từ khóa này.
 
@@ -129,7 +133,7 @@ Ràng buộc CHECK bảo đảm các cột dư thừa của hóa đơn luôn kh�
 
 | Quy định | Ràng buộc |
 | --- | --- |
-| QĐ2, không trùng lịch | `UNIQUE (hall_id, shift_id, event_date)` |
+| QĐ2, không trùng lịch | `UNIQUE (hall_id, shift_id, event_date)` và đối chiếu `shift_time` trong giao dịch khóa dòng sảnh. Nếu giờ trên phiếu cũ không đọc được, sảnh được coi là bận trong ngày đó. |
 | Mỗi tiệc tối đa một hóa đơn | `UNIQUE (booking_id)` ở `invoices` |
 | Tên danh mục, tên đăng nhập không trùng | `UNIQUE (name)`, `UNIQUE (username)` |
 | Mỗi tháng một báo cáo | `UNIQUE (month, year)` |

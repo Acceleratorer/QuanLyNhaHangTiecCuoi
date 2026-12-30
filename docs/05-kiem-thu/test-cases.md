@@ -2,7 +2,7 @@
 
 [Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
 
-Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết quả ghi theo lần chạy cuối ngày 29/12/2026.
+Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ giữ kết quả ngày 29/12/2026. Các ca bổ sung ngày 30/12/2026 có kết quả chạy cục bộ hoặc được ghi nhận trong GitHub Actions của PR.
 
 Ưu tiên: Cao là sai thì mất tiền, trùng lịch, lộ dữ liệu hoặc không dùng được; TB là ảnh hưởng một thao tác, có cách làm khác.
 
@@ -32,6 +32,8 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-U-18 | F05 | Tháng báo cáo | 0, 1, 12, 13 | Từ chối, nhận, nhận, từ chối | Đạt | TB |
 | TC-U-19 | F01 | Sức chứa sảnh | 0 và 1 bàn | Từ chối, nhận | Đạt | TB |
 | TC-U-20 | NFR-04 | Độ dài mật khẩu mới | 7 và 8 ký tự | Từ chối, nhận | Đạt | TB |
+| TC-U-21 | F06 | Kiểm tra giờ ca | Giờ sai, ca rỗng hoặc qua ngày | Từ chối | Đạt | Cao |
+| TC-U-22 | QĐ2 | Biên giờ ca | Ca liền nhau, giao một phút, lồng nhau, dữ liệu cũ không rõ giờ | Chỉ ca liền nhau được coi là không giao | Đạt | Cao |
 
 ## 2. Đăng nhập
 
@@ -73,6 +75,10 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-F02-08 | F02 | Danh mục ngừng dùng | Món, dịch vụ, ca, sảnh không còn dùng | Từ chối từng trường hợp | Đạt | Cao |
 | TC-F02-09 | F02 | Tra sảnh trống | Tra, lưu phiếu, tra lại | Còn trống, rồi đã đặt | Đạt | TB |
 | TC-F02-10 | NFR-06 | Hai máy cùng lưu | 10 lượt, mỗi lượt hai máy gửi cùng một suất | Mỗi lượt đúng một phiếu được lưu | Đạt | Cao |
+| TC-F02-11 | QĐ2 | Đổi giờ sau khi đặt | Dời ca Trưa và thêm ca khác giao với giờ cũ | Lịch và thao tác lưu đều chặn, ngày khác vẫn trống | Đạt | Cao |
+| TC-F02-12 | NFR-06 | Hai máy chọn hai mã ca giao giờ | Gửi đồng thời hai phiếu cùng sảnh, ngày | Chỉ một phiếu được lưu | Đạt | Cao |
+| TC-F02-13 | BM2 | Dịch vụ đổi giá | Đổi 500.000 thành 900.000 đồng trước khi lưu | Từ chối lần đầu, sau xác nhận tổng là 11.800.000 đồng | Đạt | Cao |
+| TC-F02-14 | BM2 | Hai giá thay đổi, tổng không đổi | Tăng giá món và giảm giá dịch vụ tương ứng | Phải kiểm tra lại phiếu | Đạt | Cao |
 
 ## 5. F03 Tra cứu tiệc
 
@@ -122,6 +128,9 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-F06-04 | C01 | Xóa món đã dùng | Xóa món có trong phiếu | Ngừng dùng, phiếu cũ giữ tên và giá | Đạt | Cao |
 | TC-F06-05 | QĐ6 | Thêm lại món đã ngừng dùng | Xóa rồi thêm cùng tên | Món dùng lại được, không bị trùng dòng | Đạt | TB |
 | TC-F06-06 | QĐ6 | Ràng buộc trong CSDL | Ghi thẳng tỷ lệ phạt 101, sảnh 0 bàn | CSDL từ chối | Đạt | TB |
+| TC-F06-07 | QĐ2 | Quản lý ca giao giờ | Thêm, sửa, dùng lại ca | Từ chối giao giờ, nhận ca nối tiếp | Đạt | Cao |
+| TC-F06-08 | QĐ2 | Hai quản lý cùng tạo ca | Tạo hai ca mới giao giờ | Chỉ lưu một ca | Đạt | Cao |
+| TC-F06-09 | C08 | Đổi tên sau khi đặt | Đổi tên sảnh, ca, món và dịch vụ rồi lập hóa đơn | Tra cứu, phiếu và hóa đơn giữ thông tin cũ | Đạt | Cao |
 
 ## 9. Script thiết kế CSDL
 
@@ -171,3 +180,5 @@ Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết qu�
 | TC-E-04 | F03, F04 | Luồng thanh toán | Tìm tiệc, lập hóa đơn trễ 4 ngày, lưu PDF | Phạt đúng 4%; file PDF hợp lệ | Đạt | Cao |
 | TC-E-05 | F05, F06 | Luồng quản lý | Đổi tỷ lệ phạt, thêm ca, lập báo cáo, xuất CSV | Lưu được; CSV đúng định dạng, ngày dạng năm-tháng-ngày | Đạt | Cao |
 | TC-E-06 | NFR-04 | Cô lập giao diện | Kiểm tra quyền của trang, mở cửa sổ ngoài | Không có Node, không mở được | Đạt | Cao |
+| TC-E-07 | F02 | Đổi giá khi đang lập phiếu | Đổi giá MC trước khi lưu | Cập nhật tổng, giữ số lượng và ghi chú, chỉ lưu sau xác nhận lại | Xem CI | Cao |
+| TC-E-08 | F05 | Lập lại cùng kỳ | Thêm hóa đơn khi đang xem báo cáo rồi bấm lập lại | Màn hình và CSV cùng tăng đúng số tiền | Xem CI | Cao |

@@ -1,6 +1,7 @@
 // F06: danh mục loại sảnh, ca, món ăn, dịch vụ. Thay đổi không ảnh hưởng phiếu đã lập vì phiếu giữ giá riêng.
 import type { z } from 'zod'
 import type { dishInput, hallTypeInput, serviceInput, shiftInput } from '../../../shared/schemas'
+import { overlaps } from '../../../shared/shifts'
 import { AppError, dbErrorCode, rejectDuplicate } from '../../lib/errors'
 import type { Context } from '../../lib/route'
 
@@ -62,12 +63,18 @@ export const listShifts = ({ db }: Context) => db.shift.findMany({ where: { isAc
 
 export async function saveShift({ db }: Context, { id, ...data }: z.output<typeof shiftInput>) {
   await rejectDuplicate(`Đã có ca "${data.name}"`, () =>
-    id
-      ? db.shift.update({ where: { id }, data })
-      : restoreOrCreate(
-          () => db.shift.updateMany({ where: { name: data.name, isActive: false }, data: { ...data, isActive: true } }),
-          () => db.shift.create({ data })
-        )
+    db.$transaction(async (tx) => {
+      // Hai máy thêm ca mới phải thấy kết quả của nhau, kể cả khi danh mục đang trống.
+      await tx.$executeRaw`LOCK TABLE shifts IN SHARE ROW EXCLUSIVE MODE`
+      const shifts = await tx.shift.findMany({ where: { isActive: true } })
+      const conflict = shifts.find((shift) => shift.id !== id && overlaps(shift.time, data.time))
+      if (conflict) throw new AppError(`Giờ ca trùng hoặc giao với ca ${conflict.name} (${conflict.time})`)
+      if (id) return tx.shift.update({ where: { id }, data })
+      return restoreOrCreate(
+        () => tx.shift.updateMany({ where: { name: data.name, isActive: false }, data: { ...data, isActive: true } }),
+        () => tx.shift.create({ data })
+      )
+    })
   )
 }
 

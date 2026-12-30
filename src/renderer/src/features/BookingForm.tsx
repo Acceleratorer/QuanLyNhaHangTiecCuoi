@@ -79,6 +79,7 @@ export function BookingForm() {
     form.eventDate && form.shiftId ? { eventDate: form.eventDate, shiftId: form.shiftId } : null
   )
 
+  const shift = shiftList.data?.find((item) => item.id === form.shiftId)
   const hall = hallList.data?.find((item) => item.id === form.hallId)
   const dishLines = dishes.flatMap((line) => {
     const dish = dishList.data?.find((item) => item.id === line.dishId)
@@ -88,6 +89,8 @@ export function BookingForm() {
     const service = serviceList.data?.find((item) => item.id === line.serviceId)
     return service ? [{ ...line, name: service.name, unitPrice: service.unitPrice }] : []
   })
+  const loaded = !!(shiftList.data && dishList.data && serviceList.data && hallList.data)
+  const missing = loaded && (dishLines.length !== dishes.length || serviceLines.length !== services.length)
   const tablePrice = tablePriceOf(dishLines)
   const estimate = tablePrice * (form.tableCount || 0) + serviceTotalOf(serviceLines)
 
@@ -104,9 +107,32 @@ export function BookingForm() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    if (!loaded || !hall || !shift || missing) return
     void run(async () => {
-      const { id } = await call('bookings:create', { ...form, dishes, services })
-      void navigate(`/tiec/${id}`, { state: { message: 'Đã lưu phiếu đặt tiệc' } })
+      try {
+        const { id } = await call('bookings:create', {
+          ...form,
+          confirmedSlot: { hallName: hall.name, shiftName: shift.name, shiftTime: shift.time },
+          dishes: dishLines.map(({ dishId, note, name, unitPrice }) => ({
+            dishId,
+            note,
+            confirmed: { name, unitPrice }
+          })),
+          services: serviceLines.map(({ serviceId, quantity, name, unitPrice }) => ({
+            serviceId,
+            quantity,
+            confirmed: { name, unitPrice }
+          }))
+        })
+        void navigate(`/tiec/${id}`, { state: { message: 'Đã lưu phiếu đặt tiệc' } })
+      } catch (reason) {
+        // Giữ thông tin khách, ghi chú và số lượng. Nhân viên xem lại rồi tự bấm lưu lần nữa.
+        shiftList.reload()
+        hallList.reload()
+        dishList.reload()
+        serviceList.reload()
+        throw reason
+      }
     })
   }
 
@@ -336,7 +362,18 @@ export function BookingForm() {
             </p>
           ))}
           <ErrorMessage>{error}</ErrorMessage>
-          <button className="primary wide" disabled={busy}>
+          {missing && (
+            <button
+              type="button"
+              onClick={() => {
+                setDishes(dishLines.map(({ dishId, note }) => ({ dishId, note })))
+                setServices(serviceLines.map(({ serviceId, quantity }) => ({ serviceId, quantity })))
+              }}
+            >
+              Bỏ các món và dịch vụ đã ngừng cung cấp
+            </button>
+          )}
+          <button className="primary wide" disabled={busy || !loaded || missing || !hall?.available || !shift}>
             {busy ? 'Đang lưu…' : 'Lưu phiếu'}
           </button>
         </aside>

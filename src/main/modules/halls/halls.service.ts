@@ -1,6 +1,7 @@
 // F01: danh sách sảnh (BM1), thêm, sửa, bớt sảnh và tra sảnh trống theo ngày, ca.
 import type { z } from 'zod'
 import type { availabilityInput, hallInput } from '../../../shared/schemas'
+import { conflictsWithBooking, shiftRange } from '../../../shared/shifts'
 import { toDate } from '../../lib/db'
 import { AppError, rejectDuplicate } from '../../lib/errors'
 import type { Context } from '../../lib/route'
@@ -48,11 +49,15 @@ export const removeHall = ({ db }: Context, id: number) =>
 
 /** Tình trạng từng sảnh trong một ngày và ca (QĐ2). */
 export async function hallAvailability(ctx: Context, input: z.output<typeof availabilityInput>) {
+  const shift = await ctx.db.shift.findFirst({ where: { id: input.shiftId, isActive: true } })
+  if (!shift || !shiftRange(shift.time)) throw new AppError('Ca không còn sử dụng hoặc giờ ca không hợp lệ')
   const booked = await ctx.db.booking.findMany({
-    where: { eventDate: toDate(input.eventDate), shiftId: input.shiftId },
-    select: { hallId: true }
+    where: { eventDate: toDate(input.eventDate) },
+    select: { hallId: true, shiftId: true, shiftTime: true }
   })
-  const bookedIds = new Set(booked.map((booking) => booking.hallId))
+  const bookedIds = new Set(
+    booked.filter((booking) => conflictsWithBooking(shift, booking)).map((booking) => booking.hallId)
+  )
   return (await listHalls(ctx))
     .filter((hall) => hall.hallTypeActive)
     .map((hall) => ({ ...hall, available: !bookedIds.has(hall.id) }))
