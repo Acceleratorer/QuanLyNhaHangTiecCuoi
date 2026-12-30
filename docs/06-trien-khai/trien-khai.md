@@ -70,9 +70,11 @@ Khi nâng cấp từ bản dùng chung `SEED_PASSWORD`, thêm ba biến mới v�
 
 ### 2.2. Tạo CSDL
 
+Chạy các lệnh bên dưới từ thư mục gốc của repo. Tùy chọn `-f` trỏ đến [cấu hình Compose](../../docker/docker-compose.yml). Giữ `--project-directory .` để Compose dùng đúng thư mục dự án, tệp `.env` và thư mục `backups/` như trước. Khi nâng cấp, giữ nguyên tên thư mục dự án hoặc tên dự án Compose đã đặt để dùng lại volume PostgreSQL hiện có.
+
 ```bash
-docker compose --profile setup up --build --exit-code-from migrate migrate
-docker compose up -d db
+docker compose --project-directory . -f docker/docker-compose.yml --profile setup up --build --exit-code-from migrate migrate
+docker compose --project-directory . -f docker/docker-compose.yml up -d db
 ```
 
 Lệnh đầu khởi động PostgreSQL, tạo bảng và nạp dữ liệu: 5 loại sảnh, 8 sảnh mẫu, 2 ca, 100 món ăn, 20 dịch vụ, 3 tài khoản. Chạy đúng thì có dòng:
@@ -94,8 +96,8 @@ New-NetFirewallRule -DisplayName "QuanLyTiecCuoi DB" -Direction Inbound -Protoco
 ### 2.4. Kiểm tra
 
 ```bash
-docker compose ps
-docker compose exec db psql -U wedding -d wedding -c "SELECT count(*) FROM dishes"
+docker compose --project-directory . -f docker/docker-compose.yml ps
+docker compose --project-directory . -f docker/docker-compose.yml exec db psql -U wedding -d wedding -c "SELECT count(*) FROM dishes"
 ```
 
 Dịch vụ `db` phải ở trạng thái `healthy`, câu truy vấn trả về 100.
@@ -139,7 +141,7 @@ Thông tin kết nối được mã hóa bằng tài khoản Windows đang dùng
 ### 4.1. Sao lưu
 
 ```bash
-docker compose exec -T db pg_dump -U wedding -d wedding -Fc -f /backups/wedding-2026-12-29.dump
+docker compose --project-directory . -f docker/docker-compose.yml exec -T db pg_dump -U wedding -d wedding -Fc -f /backups/wedding-2026-12-29.dump
 ```
 
 File nằm trong thư mục `backups` của máy chủ. Nên chạy hằng ngày sau giờ làm việc bằng Task Scheduler hoặc cron, giữ 30 bản gần nhất và chép một bản ra ổ đĩa ngoài hoặc máy khác. Bản sao lưu chứa tên và số điện thoại khách hàng nên phải giữ như dữ liệu thật.
@@ -149,7 +151,7 @@ File nằm trong thư mục `backups` của máy chủ. Nên chạy hằng ngày
 Đóng ứng dụng trên mọi máy trạm. Lệnh này thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong bản sao lưu, vì vậy sao lưu trạng thái hiện tại trước.
 
 ```bash
-docker compose exec -T db pg_restore -U wedding -d wedding --clean --if-exists --single-transaction /backups/wedding-2026-12-29.dump
+docker compose --project-directory . -f docker/docker-compose.yml exec -T db pg_restore -U wedding -d wedding --clean --if-exists --single-transaction /backups/wedding-2026-12-29.dump
 ```
 
 Nhờ `--single-transaction`, nếu khôi phục lỗi giữa chừng thì dữ liệu cũ còn nguyên.
@@ -165,7 +167,7 @@ Mỗi lần đẩy mã, CI cài CSDL theo mục 2, sao lưu, xóa dữ liệu, k
 | Nhật ký | Vị trí |
 | --- | --- |
 | Lỗi của ứng dụng | `%APPDATA%\Quan Ly Tiec Cuoi\logs\main.log` trên máy trạm |
-| CSDL | `docker compose logs db` trên máy chủ |
+| CSDL | `docker compose --project-directory . -f docker/docker-compose.yml logs db` trên máy chủ |
 
 `main.log` chỉ ghi thời gian, tên thao tác và lỗi kỹ thuật. Khi báo lỗi, gửi kèm thời điểm xảy ra và các dòng cuối của file này. Lỗi SQL trong log có thể chứa giá trị dữ liệu, nên xem lại trước khi gửi ra ngoài.
 
@@ -174,10 +176,10 @@ Mỗi lần đẩy mã, CI cài CSDL theo mục 2, sao lưu, xóa dữ liệu, k
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 | --- | --- | --- |
 | Không kết nối được khi cấu hình | Sai IP, cổng, mật khẩu; tường lửa; chưa tạo bảng | Kiểm tra mục 2.3, 2.4 rồi nhập lại |
-| Mất kết nối cơ sở dữ liệu khi đang dùng | Máy chủ tắt hoặc mất mạng | Chạy `docker compose ps`; khi có mạng lại thì thao tác tiếp, không cần mở lại ứng dụng |
+| Mất kết nối cơ sở dữ liệu khi đang dùng | Máy chủ tắt hoặc mất mạng | Chạy `docker compose --project-directory . -f docker/docker-compose.yml ps`; khi có mạng lại thì thao tác tiếp, không cần mở lại ứng dụng |
 | Tài khoản bị khóa | Sai mật khẩu 5 lần | Chờ 1 phút |
 | Ứng dụng hỏi lại thông tin kết nối | Đổi tài khoản Windows hoặc file cấu hình hỏng | Nhập lại |
-| Cổng 5433 đã bị dùng | Có dịch vụ khác | Đổi `POSTGRES_PORT`, chạy lại `docker compose up -d db`, cấu hình lại máy trạm |
+| Cổng 5433 đã bị dùng | Có dịch vụ khác | Đổi `POSTGRES_PORT`, chạy lại `docker compose --project-directory . -f docker/docker-compose.yml up -d db`, cấu hình lại máy trạm |
 
 Quên mật khẩu tài khoản: phiên bản này chưa có màn hình đặt lại, người quản trị CSDL phải xử lý trực tiếp.
 
@@ -190,8 +192,8 @@ Quên mật khẩu tài khoản: phiên bản này chưa có màn hình đặt l
 
 ```bash
 git pull
-docker compose --profile setup up --build --exit-code-from migrate migrate
-docker compose up -d db
+docker compose --project-directory . -f docker/docker-compose.yml --profile setup up --build --exit-code-from migrate migrate
+docker compose --project-directory . -f docker/docker-compose.yml up -d db
 ```
 
 3. Chạy bộ cài mới trên từng máy trạm. Thông tin kết nối được giữ lại.
@@ -206,7 +208,7 @@ Dữ liệu nhập sau thời điểm sao lưu sẽ mất, nên quyết định 
 
 ### 6.3. Gỡ bỏ
 
-Máy trạm: gỡ trong Settings, Apps. Máy chủ: `docker compose down` dừng CSDL và giữ dữ liệu. Thêm `-v` sẽ xóa vĩnh viễn dữ liệu.
+Máy trạm: gỡ trong Settings, Apps. Máy chủ: `docker compose --project-directory . -f docker/docker-compose.yml down` dừng CSDL và giữ dữ liệu. Thêm `-v` sẽ xóa vĩnh viễn dữ liệu.
 
 ## 7. Tích hợp và triển khai liên tục
 

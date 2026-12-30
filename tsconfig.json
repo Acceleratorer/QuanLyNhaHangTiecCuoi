@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "esModuleInterop": true
   },
-  "include": ["src", "prisma", "scripts", "tests", "*.ts"]
+  "include": ["src", "prisma", "scripts", "tests", "config", "*.ts"]
 }

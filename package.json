@@ -11,23 +11,24 @@
   "engines": {
     "node": ">=22.18"
   },
+  "prettier": "./config/.prettierrc.json",
   "scripts": {
-    "postinstall": "prisma generate",
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
-    "start": "electron-vite preview",
+    "postinstall": "prisma generate --config prisma/prisma.config.ts",
+    "dev": "electron-vite dev --config config/electron.vite.config.ts",
+    "build": "electron-vite build --config config/electron.vite.config.ts",
+    "start": "electron-vite preview --config config/electron.vite.config.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint --config config/eslint.config.mjs . && prettier --check .",
     "format": "prettier --write .",
     "db:start": "tsx scripts/dev-db.ts",
-    "db:up": "docker compose up -d --wait db",
-    "db:migrate": "prisma migrate deploy",
+    "db:up": "docker compose --project-directory . -f docker/docker-compose.yml up -d --wait db",
+    "db:migrate": "prisma migrate deploy --config prisma/prisma.config.ts",
     "db:seed": "tsx prisma/seed.ts",
-    "test": "vitest run",
-    "test:unit": "vitest run --project unit",
-    "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test",
-    "dist": "electron-vite build && electron-builder --config electron-builder.config.cjs --win --publish never"
+    "test": "vitest run --config config/vitest.config.mts",
+    "test:unit": "vitest run --config config/vitest.config.mts --project unit",
+    "test:integration": "vitest run --config config/vitest.config.mts --project integration",
+    "test:e2e": "playwright test --config config/playwright.config.ts",
+    "dist": "pnpm build && electron-builder --config config/electron-builder.config.cjs --win --publish never"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

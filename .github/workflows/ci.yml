@@ -73,15 +73,16 @@ jobs:
       - uses: actions/checkout@v7
       - run: cp .env.example .env
       - name: Cài đặt theo tài liệu triển khai
-        run: docker compose --profile setup up --build --exit-code-from migrate migrate
+        run: docker compose --project-directory . -f docker/docker-compose.yml --profile setup up --build --exit-code-from migrate migrate
       - name: Sao lưu, xóa dữ liệu, khôi phục rồi đối chiếu
         run: |
-          count() { docker compose exec -T db psql -U wedding -d wedding -tAc 'SELECT (SELECT count(*) FROM dishes), (SELECT count(*) FROM bookings), (SELECT sum(total) FROM invoices)'; }
+          compose() { docker compose --project-directory . -f docker/docker-compose.yml "$@"; }
+          count() { compose exec -T db psql -U wedding -d wedding -tAc 'SELECT (SELECT count(*) FROM dishes), (SELECT count(*) FROM bookings), (SELECT sum(total) FROM invoices)'; }
           before=$(count)
-          docker compose exec -T db pg_dump -U wedding -d wedding -Fc -f /backups/thu.dump
-          docker compose exec -T db psql -U wedding -d wedding -c 'TRUNCATE bookings, dishes CASCADE'
+          compose exec -T db pg_dump -U wedding -d wedding -Fc -f /backups/thu.dump
+          compose exec -T db psql -U wedding -d wedding -c 'TRUNCATE bookings, dishes CASCADE'
           test "$(count)" != "$before"
-          docker compose exec -T db pg_restore -U wedding -d wedding --clean --if-exists --single-transaction /backups/thu.dump
+          compose exec -T db pg_restore -U wedding -d wedding --clean --if-exists --single-transaction /backups/thu.dump
           after=$(count)
           echo "Trước: $before | Sau khôi phục: $after"
           test "$after" = "$before"

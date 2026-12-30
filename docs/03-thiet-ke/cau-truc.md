@@ -21,10 +21,29 @@ src/
 │   ├── components/       # UI dùng chung
 │   └── lib/              # gọi API, định dạng VND và ngày
 └── shared/               # quy tắc tính toán, schema Zod, kiểu của cầu nối IPC
-prisma/                   # schema.prisma, migrations/, seed.ts
+config/                   # Electron, ESLint, Prettier, Vitest và Playwright
+docker/                   # Docker Compose và ảnh chạy migration
+prisma/                   # prisma.config.ts, schema.prisma, migrations/ và dữ liệu ban đầu
+scripts/                  # chạy PostgreSQL nhúng
 tests/                    # unit, integration (Vitest), e2e (Playwright)
 docs/                     # tài liệu theo từng bước của quy trình
 ```
+
+## Cấu hình và đường dẫn
+
+Chạy các lệnh `pnpm` trong [package.json](../../package.json) từ thư mục gốc của repo.
+
+| Công việc | Cấu hình | Lệnh |
+| --- | --- | --- |
+| Chạy và build Electron | [Electron Vite](../../config/electron.vite.config.ts) | `pnpm dev`, `pnpm build`, `pnpm start` |
+| Đóng gói Windows | [Electron Builder](../../config/electron-builder.config.cjs) | `pnpm dist` |
+| Kiểm tra và định dạng mã | [ESLint](../../config/eslint.config.mjs), [Prettier](../../config/.prettierrc.json) | `pnpm lint`, `pnpm format` |
+| Kiểm thử đơn vị và tích hợp | [Vitest](../../config/vitest.config.mts) | `pnpm test`, `pnpm test:unit`, `pnpm test:integration` |
+| Kiểm thử giao diện trên bản build | [Playwright](../../config/playwright.config.ts) | `pnpm test:e2e` |
+| Áp dụng migration | [Prisma](../../prisma/prisma.config.ts) | `pnpm db:migrate` |
+| Chạy PostgreSQL bằng Docker | [Compose](../../docker/docker-compose.yml), [Dockerfile](../../docker/Dockerfile.migrate) | `pnpm db:up` hoặc [lệnh cho máy chủ](../06-trien-khai/trien-khai.md#22-tạo-csdl) |
+
+Nếu dùng Prisma CLI trực tiếp, thêm `--config prisma/prisma.config.ts`, ví dụ `pnpm exec prisma validate --config prisma/prisma.config.ts`. Với trình soạn thảo cần đường dẫn ESLint, chọn `config/eslint.config.mjs`. Prettier tìm cấu hình qua trường `prettier` trong `package.json`.
 
 ## Màn hình
 

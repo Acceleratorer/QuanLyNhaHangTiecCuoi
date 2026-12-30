@@ -2,7 +2,6 @@
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!prisma.config.ts
 !tsconfig.json
 !prisma
 !src/shared
