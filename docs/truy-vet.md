@@ -40,6 +40,6 @@ Các màn hình gọi [kênh IPC](03-thiet-ke/cau-truc.md#kênh-ipc) qua [preloa
 | NFR-05 | [Màn hình kết nối](../src/renderer/src/features/Access.tsx) và [lưu cấu hình](../src/main/lib/connection.ts) | [TC-E-01](../tests/e2e/app.spec.ts) |
 | NFR-06 | [Khóa duy nhất của bookings](../prisma/schema.prisma) và [xử lý lỗi trùng lịch](../src/main/lib/errors.ts) | [TC-F02-10](../tests/integration/booking.test.ts) |
 | NFR-07, 08 | [Kết nối CSDL](../src/main/lib/db.ts) và [xử lý lỗi](../src/main/dispatch.ts) | [TC-R](../tests/integration/system.test.ts) |
-| NFR-09 | [Docker Compose](../docker-compose.yml) · [Sao lưu và khôi phục](06-trien-khai/trien-khai.md#4-sao-lưu-và-khôi-phục) | [Job CSDL](../.github/workflows/ci.yml) |
-| NFR-10 | [Cấu hình bộ cài](../electron-builder.config.cjs) | [Job đóng gói Windows](../.github/workflows/ci.yml) |
+| NFR-09 | [Docker Compose](../docker/docker-compose.yml) · [Sao lưu và khôi phục](06-trien-khai/trien-khai.md#4-sao-lưu-và-khôi-phục) | [Job CSDL](../.github/workflows/ci.yml) |
+| NFR-10 | [Cấu hình bộ cài](../config/electron-builder.config.cjs) | [Job đóng gói Windows](../.github/workflows/ci.yml) |
 | NFR-11 | [Định dạng tiền và ngày](../src/renderer/src/lib/format.ts) trên các màn hình | [TC-E](05-kiem-thu/test-cases.md#12-giao-diện) · [UAT](05-kiem-thu/huong-dan-uat.md) |

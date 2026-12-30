@@ -2,10 +2,10 @@
 FROM node:24-alpine
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml prisma.config.ts tsconfig.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY prisma ./prisma
 COPY src/shared ./src/shared
 COPY src/main/lib ./src/main/lib
-RUN pnpm prisma generate
+RUN pnpm prisma generate --config prisma/prisma.config.ts
 CMD ["sh", "-c", "pnpm db:migrate && pnpm db:seed"]

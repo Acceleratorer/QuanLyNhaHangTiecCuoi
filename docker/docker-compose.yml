@@ -25,8 +25,9 @@ services:
   migrate:
     profiles: [setup]
     build:
+      # Chạy Compose với --project-directory . từ thư mục gốc của repo.
       context: .
-      dockerfile: Dockerfile.migrate
+      dockerfile: docker/Dockerfile.migrate
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       SEED_PASSWORD_RECEPTION: ${SEED_PASSWORD_RECEPTION}

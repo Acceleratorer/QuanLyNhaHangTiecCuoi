@@ -72,6 +72,7 @@ Một luồng sử dụng tiêu biểu:
 
 ## Tài liệu
 
+- [Cấu hình và lệnh chạy](docs/03-thiet-ke/cau-truc.md#cấu-hình-và-đường-dẫn) cho [ứng dụng và kiểm thử](config/), [Docker](docker/) và [Prisma](prisma/).
 - [Mục lục theo 6 giai đoạn](docs/README.md) gồm đặc tả, mô hình hóa, thiết kế, hiện thực, kiểm thử và triển khai.
 - [Bảng truy vết F01–F06](docs/truy-vet.md) liên kết từng yêu cầu với màn hình, mã nguồn và test case.
 - [Bản đã nộp](docs/nop-bai/README.md) gồm đặc tả v1.3, mô hình UML, sơ đồ ERD và báo cáo kiểm thử, triển khai.
