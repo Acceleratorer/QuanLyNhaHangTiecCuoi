@@ -932,6 +932,11 @@ dialog::backdrop {
 
 /* Cửa sổ hẹp: thanh bên thu thành dải ngang */
 @media (max-width: 960px) {
+  /* Bảng tra cứu 9 cột vẫn vừa khung 800px. */
+  th,
+  td {
+    padding: 10px 9px;
+  }
   .shell {
     grid-template-columns: minmax(0, 1fr);
   }
